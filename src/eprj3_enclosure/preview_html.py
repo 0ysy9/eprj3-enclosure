@@ -252,7 +252,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
 <aside id="sidebar">
   <div>
     <h1 id="proj-title">eprj3-enclosure</h1>
-    <p class="sub">单档离线 3D 装配数字预览（纯数字验证）</p>
+    <p class="sub">单文件离线 3D 装配数字预览（纯数字验证）</p>
     <div id="status-badge"></div>
   </div>
 
@@ -292,7 +292,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <p id="note-offline">
-    本页面所有 3D 网格与几何数据均内嵌于单 HTML 文件，采用零外部依赖 Canvas 3D 引擎渲染，可直接通过 <code>file://</code> 离线打开，无需联网或安装 CAD 软件。
+    本页面所有 3D 网格与几何数据均内嵌于单个 HTML 文件，采用零外部依赖 Canvas 3D 引擎渲染，可直接通过 <code>file://</code> 离线打开，无需联网或安装 CAD 软件。
   </p>
 </aside>
 

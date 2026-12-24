@@ -1,75 +1,75 @@
 # eprj3-enclosure
 
-面向嘉立創 EDA 專業版（`.eprj3` / `.epro2`）的 **參數化 3D 外殼自動生成器、互動式 3D 數字裝配預覽、FDM 可製造性（DFM）純數字體檢與 Keepout 禁布區回寫工具**（附輕量 stdio MCP Server）。
+面向嘉立创 EDA 专业版（`.eprj3` / `.epro2`）的 **参数化 3D 外壳自动生成器、交互式 3D 数字装配预览、FDM 可制造性（DFM）纯数字体检与 Keepout 禁布区回写工具**（附轻量 stdio MCP Server）。
 
-> **活動話題**：`#嘉立创EDA AI生态热身赛`（工具生態賽道）
+> **活动话题**：`#嘉立创EDA AI生态热身赛`（工具生态赛道）
 >
-> **驗證口徑聲明**：本項目全部幾何、裝配與可打印性檢查均為**純數字驗證**（STL 水密/流形、外形尺寸誤差、B-Rep 3D 布爾干涉、FDM 壁厚/橋接/體積數字估算），**未進行實物 3D 列印測試**。
+> **验证口径声明**：本项目全部几何、装配与可打印性检查均为**纯数字验证**（STL 水密/流形、外形尺寸误差、B-Rep 3D 布尔干涉、FDM 壁厚/桥接/体积数字估算），**未进行实物 3D 打印测试**。
 
 ---
 
-## 一、與嘉立創原生 3D 外殼功能（`TPcbShell`）的區別
+## 一、与嘉立创原生 3D 外壳功能（`TPcbShell`）的区别
 
-嘉立創 EDA 專業版**原生已內置 3D 外殼功能**（磁盤格式包含 `TPcbShell`、`TPcbBoss`、`TPcbShellEntity`，擴展 API 提供 `PCB_ManufactureData.get3DShellFile` 導出 STL/STEP/OBJ 及下單入口）。經對照 `JLCEDA Pro 4.1.140` 官方擴展 API（`lceda-pro doc api --search Shell`），兩者定位與能力邊界如下：
+嘉立创 EDA 专业版**原生已内置 3D 外壳功能**（磁盘格式包含 `TPcbShell`、`TPcbBoss`、`TPcbShellEntity`，扩展 API 提供 `PCB_ManufactureData.get3DShellFile` 导出 STL/STEP/OBJ 及下单入口）。经对照 `JLCEDA Pro 4.1.140` 官方扩展 API（`lceda-pro doc api --search Shell`），两者定位与能力边界如下：
 
-| 維度 | 嘉立創 EDA 原生 3D 外殼（`TPcbShell`） | `eprj3-enclosure`（本工具） |
+| 维度 | 嘉立创 EDA 原生 3D 外壳（`TPcbShell`） | `eprj3-enclosure`（本工具） |
 | --- | --- | --- |
-| **外殼輪廓與高度設定** | 需人工在編輯器內手動繪製輪廓、指定殼高與開槽 | **自動推導**：純離線解析 `.eprj3`/`.epro2` 矩形/圓角矩形板框、疊層板厚、安裝孔與接口朝向 |
-| **編程 / AI 生態接口** | 擴展 API **僅開放導出與下單**（`get3DShellFile` 等），**無編程創建/修改殼體的 API** | 提供確定性 CLI 與同名 stdio MCP Server（`eprj3-enclosure`），支持 Agent 自動化調用 |
-| **架構解耦與離線復現** | 綁定編輯器會話 | **解析層**（純 Python 離線）與 **生成層**（CadQuery）僅透過 `board_geometry.json` 解耦通信，無硬編碼主機路徑 |
-| **器件高度與估算透明性** | 依賴已綁定 3D 模型或人工填寫 | 三級來源溯源；缺省高度強制標記 `estimated_needs_confirmation: true` 且支持 `height_overrides_mm` 逐器件覆寫 |
-| **裝配核驗與互動預覽** | 編輯器內 3D 預覽目測 | 自動輸出 **B-Rep 3D 干涉檢查**、**FDM DFM 純數字體檢** 與零依賴單檔互動 3D 網頁 **`preview_3d.html`** |
-| **PCB 機械約束回寫（ECO）** | 需人工手畫禁布區 | 透過官方 `PCB_PrimitiveRegion.create` API 將螺柱/內壁避讓區以 **Keepout 禁布區**回寫至 `.eprj3` 副本，並支持改版冪等替換與重開核對 |
+| **外壳轮廓与高度设定** | 需人工在编辑器内手动绘制轮廓、指定壳高与开槽 | **自动推导**：纯离线解析 `.eprj3`/`.epro2` 矩形/圆角矩形板框、叠层板厚、安装孔与接口朝向 |
+| **编程 / AI 生态接口** | 扩展 API **仅开放导出与下单**（`get3DShellFile` 等），**无编程创建/修改壳体的 API** | 提供确定性 CLI 与同名 stdio MCP Server（`eprj3-enclosure`），支持 Agent 自动化调用 |
+| **架构解耦与离线复现** | 绑定编辑器会话 | **解析层**（纯 Python 离线）与 **生成层**（CadQuery）仅通过 `board_geometry.json` 解耦通信，无硬编码主机路径 |
+| **器件高度与估算透明性** | 依赖已绑定 3D 模型或人工填写 | 三级来源溯源；缺省高度强制标记 `estimated_needs_confirmation: true` 且支持 `height_overrides_mm` 逐器件覆写 |
+| **装配核验与交互预览** | 编辑器内 3D 预览目测 | 自动输出 **B-Rep 3D 干涉检查**、**FDM DFM 纯数字体检** 与零依赖单文件交互式 3D 网页 **`preview_3d.html`** |
+| **PCB 机械约束回写（ECO）** | 需人工手画禁布区 | 通过官方 `PCB_PrimitiveRegion.create` API 将螺柱/内壁避让区以 **Keepout 禁布区**回写至 `.eprj3` 副本，并支持改版幂等替换与重开核对 |
 
 ---
 
-## 二、架構設計（雙層解耦 + 可選 CLI 回寫 + MCP）
+## 二、架构设计（双层解耦 + 可选 CLI 回写 + MCP）
 
 ```text
   .eprj3 / .epro2 / .epcb2
             │
-            ▼  [1. 離線解析層: eprj3-enclosure parse] (純 Python，無需啟動 EDA)
-   board_geometry.json   ◄── 標準解耦契約（僅含幾何、安裝孔、接口、高度來源）
+            ▼  [1. 离线解析层: eprj3-enclosure parse] (纯 Python，无需启动 EDA)
+   board_geometry.json   ◄── 标准解耦契约（仅含几何、安装孔、接口、高度来源）
             │
-            ├──► [2. 參數化生成與數字驗證層: eprj3-enclosure generate] (CadQuery + trimesh)
+            ├──► [2. 参数化生成与数字验证层: eprj3-enclosure generate] (CadQuery + trimesh)
             │        ├── bottom_shell.stl / bottom_shell.step
             │        ├── top_shell.stl    / top_shell.step
             │        ├── assembly_report.json / assembly_report.md (含 printability_check)
-            │        ├── preview_3d.html (單檔離線互動 3D 裝配預覽，支援爆炸視圖與圖層開關)
+            │        ├── preview_3d.html (单文件离线交互式 3D 装配预览，支持爆炸视图与图层开关)
             │        └── preview.png
             │
-            └──► [3. 可選回寫層: eprj3-enclosure writeback] (JLCEDA Pro headless CLI)
-                     └── 安全複製 .eprj3 副本 → 寫入/冪等替換螺柱與內壁 Keepout → 保存並重開核對
+            └──► [3. 可选回写层: eprj3-enclosure writeback] (JLCEDA Pro headless CLI)
+                     └── 安全复制 .eprj3 副本 → 写入/幂等替换螺柱与内壁 Keepout → 保存并重开核对
 ```
 
 ---
 
-## 三、目標驗收表（全部為純數字驗證）
+## 三、目标验收表（全部为纯数字验证）
 
-| 功能 | 驗證命令 | 實測狀態（純數字驗證） |
+| 功能 | 验证命令 | 实测状态（纯数字验证） |
 | --- | --- | --- |
-| 離線解析 `.eprj3`/`.epro2`（矩形與圓角矩形） | `pytest -v tests/test_parser.py` | **通過**（準確提取板框、圓角半徑、疊層厚度、安裝孔與接口朝向，過濾 IC 下鍍銅散熱孔） |
-| 非矩形板框明確拒絕報錯 | `eprj3-enclosure run -i fixtures/non_rect_lshape -o out/case3` | **通過**（退出碼 `2`，輸出結構化 `UnsupportedBoardError`，拒絕硬做異形殼） |
-| 參數化上下殼 + B-Rep 3D 干涉檢查 | `pytest -v tests/test_generator.py` | **通過**（雙殼水密 `True`、法向一致 `True`、外形誤差 `0.0000 mm`、B-Rep 干涉 `0.0 mm³`） |
-| 器件高度估算標記 + 排針頂部開槽提示 | `eprj3-enclosure generate -i fixtures/derived/ch32h417_board_geometry.json -c configs/ch32h417_header_slots.json -o out/c1_slot` | **通過**（估算項全部標記 `estimated_needs_confirmation: true`；`CH32H417` 開槽後總高由 `19.0862 mm` 降至 `15.5862 mm`） |
-| 單檔離線互動 3D 預覽頁 `preview_3d.html` | `pytest -v tests/test_preview_3d.py` | **通過**（純 Canvas 3D + 內嵌 JSON，零外網/CDN、零 `file://` CORS 報錯，支援 6 圖層開關與 Z 軸爆炸滑桿） |
-| FDM 3D 列印 DFM 純數字體檢 `printability_check` | `pytest -v tests/test_printability.py` | **通過**（實算最小壁厚、開口跨度與橋接風險、水密網格體積與 PLA 實心重量上限；薄壁 `<1.2 mm` 正確報警） |
-| 無外網純離線復現 | `pytest -v tests/test_writeback_eco.py` | **通過**（移除 `fixtures/downloaded/` 後全部 17 項測試與 3 個核心案例均可純離線跑通） |
-| CLI Keepout 動態改版（ECO）冪等回寫 | `eprj3-enclosure writeback ...`（修改配置二次重跑） | **通過**（兩輪改版實測：舊 4 個 Keepout ID 全部刪除並替換為新 4 個，重開核對 `4/4` 匹配、`staleRemaining: []`、無重複疊加） |
-| 輕量 stdio MCP Server | `pytest -v tests/test_cli_and_mcp.py` + `eprj3-enclosure mcp` 握手 | **通過**（暴露 4 個確定性工具，兼容 `mcp 1.x / 2.x`） |
+| 离线解析 `.eprj3`/`.epro2`（矩形与圆角矩形） | `pytest -v tests/test_parser.py` | **通过**（准确提取板框、圆角半径、叠层厚度、安装孔与接口朝向，过滤 IC 下方镀铜散热孔） |
+| 非矩形板框明确拒绝报错 | `eprj3-enclosure run -i fixtures/non_rect_lshape -o out/case3` | **通过**（退出码 `2`，输出结构化 `UnsupportedBoardError`，拒绝硬做异形壳） |
+| 参数化上下壳 + B-Rep 3D 干涉检查 | `pytest -v tests/test_generator.py` | **通过**（双壳水密 `True`、法向一致 `True`、外形误差 `0.0000 mm`、B-Rep 干涉 `0.0 mm³`） |
+| 器件高度估算标记 + 排针顶部开槽提示 | `eprj3-enclosure generate -i fixtures/derived/ch32h417_board_geometry.json -c configs/ch32h417_header_slots.json -o out/c1_slot` | **通过**（估算项全部标记 `estimated_needs_confirmation: true`；`CH32H417` 开槽后总高由 `19.0862 mm` 降至 `15.5862 mm`） |
+| 单文件离线交互式 3D 预览页 `preview_3d.html` | `pytest -v tests/test_preview_3d.py` | **通过**（纯 Canvas 3D + 内嵌 JSON，零外网/CDN、零 `file://` CORS 报错，支持 6 图层开关与 Z 轴爆炸滑杆） |
+| FDM 3D 打印 DFM 纯数字体检 `printability_check` | `pytest -v tests/test_printability.py` | **通过**（实算最小壁厚、开口跨度与桥接风险、水密网格体积与 PLA 实心重量上限；薄壁 `<1.2 mm` 正确报警） |
+| 无外网纯离线复现 | `pytest -v tests/test_writeback_eco.py` | **通过**（移除 `fixtures/downloaded/` 后全部 17 项测试与 3 个核心案例均可纯离线跑通） |
+| CLI Keepout 动态改版（ECO）幂等回写 | `eprj3-enclosure writeback ...`（修改配置二次重跑） | **通过**（两轮改版实测：旧 4 个 Keepout ID 全部删除并替换为新 4 个，重开核对 `4/4` 匹配、`staleRemaining: []`、无重复叠加） |
+| 轻量 stdio MCP Server | `pytest -v tests/test_cli_and_mcp.py` + `eprj3-enclosure mcp` 握手 | **通过**（暴露 4 个确定性工具，兼容 `mcp 1.x / 2.x`） |
 
 ---
 
-## 四、範圍界定與透明說明
+## 四、范围界定与透明说明
 
-- **第一版支持範圍**：矩形與圓角矩形板框（`['R', ..., cornerRadius]` 與 `L`+`ARC`）、四角/邊緣安裝孔、板邊接口（USB-C / USB / 連接器）、頂/底面按鍵與 LED、頂面直插排針（可選頂部開槽）、可選頂面散熱孔。
-- **明確不做**：不畫原理圖/PCB、不做電路 DFM/SPICE 仿真、不做異形多邊形外殼、不做全流程硬件平台。
-- **器件高度估算規則**：離線 `.epcb2` 不內嵌 3D 網格且 `3D Model Transform` 不含 Z 高度；工具按「器件明確屬性 → 標準化 `3D Model Title`/封裝命名（如 `-H0.6`）→ 封裝類別默認值」提取，凡走默認值均在報告與 `preview_3d.html` 中醒目標記 **`estimated_needs_confirmation: true`**（紅色器件包絡），可透過 `height_overrides_mm` 逐器件覆寫。
-- **FDM DFM 體檢口徑（`printability_check`）**：基於幾何模型與水密 STL 網格的純數字估算（預設 `0.4 mm` 噴嘴，壁厚 `< 1.2 mm` 給出警告；根據開窗跨度與分型面位置評估橋接/懸垂風險；耗材重量按雙殼水密總體積 × PLA 密度 `1.24 g/cm³` 計算 **100% 實心體積上限**）。
+- **第一版支持范围**：矩形与圆角矩形板框（`['R', ..., cornerRadius]` 与 `L`+`ARC`）、四角/边缘安装孔、板边接口（USB-C / USB / 连接器）、顶/底面按键与 LED、顶面直插排针（可选顶部开槽）、可选顶面散热孔。
+- **明确不做**：不画原理图/PCB、不做电路 DFM/SPICE 仿真、不做异形多边形外壳、不做全流程硬件平台。
+- **器件高度估算规则**：离线 `.epcb2` 不内嵌 3D 网格且 `3D Model Transform` 不含 Z 高度；工具按“器件明确属性 → 标准化 `3D Model Title`/封装命名（如 `-H0.6`）→ 封装类别默认值”提取，凡走默认值均在报告与 `preview_3d.html` 中醒目标记 **`estimated_needs_confirmation: true`**（红色器件包络），可通过 `height_overrides_mm` 逐器件覆写。
+- **FDM DFM 体检口径（`printability_check`）**：基于几何模型与水密 STL 网格的纯数字估算（默认 `0.4 mm` 喷嘴，壁厚 `< 1.2 mm` 给出警告；根据开窗跨度与分型面位置评估桥接/悬垂风险；耗材重量按双壳水密总体积 × PLA 密度 `1.24 g/cm³` 计算 **100% 实心体积上限**）。
 
 ---
 
-## 五、安裝
+## 五、安装
 
 需要 Python 3.10+：
 
@@ -79,70 +79,70 @@ source .venv/bin/activate
 pip install -e ".[all]"
 ```
 
-僅使用純離線解析層時可執行 `pip install -e .`。可選環境變量（無硬編碼路徑）：
-- `LCEDA_CLI_BIN`：嘉立創 EDA 專業版 CLI 可執行文件（默認 `lceda-pro`）
-- `DISPLAY`：Linux 虛擬顯示環境變量（按宿主環境傳入）
+仅使用纯离线解析层时可执行 `pip install -e .`。可选环境变量（无硬编码路径）：
+- `LCEDA_CLI_BIN`：嘉立创 EDA 专业版 CLI 可执行文件（默认 `lceda-pro`）
+- `DISPLAY`：Linux 虚拟显示环境变量（按宿主环境传入）
 
 ---
 
-## 六、可運行測試案例（明確區分「純離線快速復現」與「拉取原工程完整復現」）
+## 六、可运行测试案例（明确区分“纯离线快速复现”与“拉取原工程完整复现”）
 
-### 模式 A：純離線快速復現（無需外網 / GitHub，評委可直接一鍵驗收）
+### 模式 A：纯离线快速复现（无需外网 / GitHub，评委可直接一键验收）
 
-即使完全無法訪問 GitHub（不運行 `fetch_fixtures.py`），僅憑倉庫內建 MIT 夾具與 `fixtures/derived/` 幾何快照即可跑通全部自動化測試與 3 個驗收案例：
+即使完全无法访问 GitHub（不运行 `fetch_fixtures.py`），仅凭仓库内建 MIT 夹具与 `fixtures/derived/` 几何快照即可跑通全部自动化测试与 3 个验收案例：
 
 ```bash
-# 0) 一鍵運行全部 17 項自動化測試（純離線）
+# 0) 一键运行全部 17 项自动化测试（纯离线）
 pytest -v
 
-# 案例 1（純離線）：CH32H417 200MHz 邏輯分析儀（默認閉合 vs 排針開槽對比）
+# 案例 1（纯离线）：CH32H417 200MHz 逻辑分析仪（默认闭合 vs 排针开槽对比）
 eprj3-enclosure generate -i fixtures/derived/ch32h417_board_geometry.json -o out/case1_offline_closed
 eprj3-enclosure generate -i fixtures/derived/ch32h417_board_geometry.json -c configs/ch32h417_header_slots.json -o out/case1_offline_slotted
 
-# 案例 2（純離線）：官方 eprj3-example 幾何快照 + 自建 MIT 圓角矩形基準板完整 .eprj3 -> STL/STEP
+# 案例 2（纯离线）：官方 eprj3-example 几何快照 + 自建 MIT 圆角矩形基准板完整 .eprj3 -> STL/STEP
 eprj3-enclosure generate -i fixtures/derived/eprj3_example_board_geometry.json -o out/case2_offline_example
 eprj3-enclosure run -i fixtures/rounded_rect_m3 -o out/case2_offline_rounded_m3
 
-# 案例 3（純離線）：L 型非矩形板框報錯驗證（預期退出碼 2）
+# 案例 3（纯离线）：L 型非矩形板框报错验证（预期退出码 2）
 eprj3-enclosure run -i fixtures/non_rect_lshape -o out/case3_non_rect ; echo "Exit code: $?"
 ```
 
-每個成功案例均會在輸出目錄生成 `bottom_shell.stl/.step`、`top_shell.stl/.step`、`assembly_report.json/.md`、`preview.png` 以及**可直接用瀏覽器雙擊離線打開的互動式 3D 預覽頁 `preview_3d.html`**。
+每个成功案例均会在输出目录生成 `bottom_shell.stl/.step`、`top_shell.stl/.step`、`assembly_report.json/.md`、`preview.png` 以及**可直接用浏览器双击离线打开的交互式 3D 预览页 `preview_3d.html`**。
 
 ---
 
-### 模式 B：拉取第三方開源原工程完整復現（需可訪問 GitHub，附 SHA-256 校驗）
+### 模式 B：拉取第三方开源原工程完整复现（需可访问 GitHub，附 SHA-256 校验）
 
-為尊重第三方原工程授權，本倉庫不直接打包再分發外部原文件，請先運行拉取校驗腳本：
+为尊重第三方原工程授权，本仓库不直接打包再分发外部原文件，请先运行拉取校验脚本：
 
 ```bash
 python3 scripts/fetch_fixtures.py
 ```
 
-#### 案例 1（完整）：真實開源板 `CH32H417` 200MHz 邏輯分析儀
-- **來源與授權**：[Calvariaa/CH32H417_Logic_Analyzer_Mini](https://github.com/Calvariaa/CH32H417_Logic_Analyzer_Mini)（GPL-3.0；源自立創開源硬件平台 [oshwhub.com/q2h2/project_bszkxrnf](https://oshwhub.com/q2h2/project_bszkxrnf)）
+#### 案例 1（完整）：真实开源板 `CH32H417` 200MHz 逻辑分析仪
+- **来源与授权**：[Calvariaa/CH32H417_Logic_Analyzer_Mini](https://github.com/Calvariaa/CH32H417_Logic_Analyzer_Mini)（GPL-3.0；源自立创开源硬件平台 [oshwhub.com/q2h2/project_bszkxrnf](https://oshwhub.com/q2h2/project_bszkxrnf)）
 
 ```bash
 eprj3-enclosure run -i fixtures/downloaded/ch32h417/ch32h417_logic_analyzer.epro2 -o out/case1_full_closed
 eprj3-enclosure generate -i out/case1_full_closed/board_geometry.json -c configs/ch32h417_header_slots.json -o out/case1_full_slotted
 ```
 
-- **預期結果**：解析 `33.3756 × 33.3756 mm`（板厚 `1.5862 mm`）、90 器件（80 明確 / 10 估算），過濾 1 個 QFN 下鍍銅散熱孔；閉合模式整殼高 `19.0862 mm`，啟用排針開槽降至 `15.5862 mm`（`total_volume_mm3 = 8511.63`，實心 PLA 上限 `10.55 g`）；`printability_check` 精確標註 `CN1`（`27.81 mm`）與 `USB1`（`11.58 mm`）跨分型面 U 形開口在倒扣打印時無需橋接支撐；全 90 器件 B-Rep 干涉 `0.0 mm³`。
+- **预期结果**：解析 `33.3756 × 33.3756 mm`（板厚 `1.5862 mm`）、90 器件（80 明确 / 10 估算），过滤 1 个 QFN 下方镀铜散热孔；闭合模式整壳高 `19.0862 mm`，启用排针开槽降至 `15.5862 mm`（`total_volume_mm3 = 8511.63`，实心 PLA 上限 `10.55 g`）；`printability_check` 精确标注 `CN1`（`27.81 mm`）与 `USB1`（`11.58 mm`）跨分型面 U 形开口在倒扣打印时无需桥接支撑；全 90 器件 B-Rep 干涉 `0.0 mm³`。
 
-#### 案例 2（完整）：嘉立創官方 `.eprj3` 範例 + 動態改版（ECO）冪等 Keepout 回寫
-- **來源與授權**：[easyeda/easyeda-eprj3-format](https://github.com/easyeda/easyeda-eprj3-format)（官方文檔範例，原倉庫未附獨立協議，故僅按需校驗拉取）
+#### 案例 2（完整）：嘉立创官方 `.eprj3` 示例 + 动态改版（ECO）幂等 Keepout 回写
+- **来源与授权**：[easyeda/easyeda-eprj3-format](https://github.com/easyeda/easyeda-eprj3-format)（官方文档示例，原仓库未附独立协议，故仅按需校验拉取）
 
 ```bash
 # 1) 完整解析 + 生成
 eprj3-enclosure run -i fixtures/downloaded/eprj3-example -o out/case2_full_example
 
-# 2) （可選，需已安裝 JLCEDA Pro >= 4.1.70）第 1 輪寫入 Keepout（內縮 1.2 mm）
+# 2) （可选，需已安装 JLCEDA Pro >= 4.1.70）第 1 轮写入 Keepout（内缩 1.2 mm）
 eprj3-enclosure writeback \
   -g out/case2_full_example/board_geometry.json \
   -p fixtures/downloaded/eprj3-example \
   -d out/case2_eco_copy
 
-# 3) （ECO 改版驗證）修改配置（內縮改為 2.0 mm）在同一副本目錄重跑，驗證舊圖元被替換、不重複疊加
+# 3) （ECO 改版验证）修改配置（内缩改为 2.0 mm）在同一副本目录重跑，验证旧图元被替换、不重复叠加
 echo '{"wall_keepout_inset_mm": 2.0}' > out/eco_r2.json
 eprj3-enclosure writeback \
   -g out/case2_full_example/board_geometry.json \
@@ -151,26 +151,26 @@ eprj3-enclosure writeback \
   -c out/eco_r2.json
 ```
 
-- **預期結果**：生成下殼 `[42.465, 28.876, 6.6] mm`、上殼 `[42.465, 28.876, 6.0] mm`，`digital_verification_pass: true`；第 1 輪 `writeback` 寫入 4 個 Keepout 並重開核對 `4/4` 匹配；第 2 輪 ECO 重跑回報 `deletedStaleCount: 4`、`createdCount: 4`、`totalRegionsAfterReopen: 4`、`staleRemaining: []`、`roundtrip_pass: true`（舊 Keepout 乾淨替換，零重複疊加）。
+- **预期结果**：生成下壳 `[42.465, 28.876, 6.6] mm`、上壳 `[42.465, 28.876, 6.0] mm`，`digital_verification_pass: true`；第 1 轮 `writeback` 写入 4 个 Keepout 并重开核对 `4/4` 匹配；第 2 轮 ECO 重跑回报 `deletedStaleCount: 4`、`createdCount: 4`、`totalRegionsAfterReopen: 4`、`staleRemaining: []`、`roundtrip_pass: true`（旧 Keepout 干净替换，零重复叠加）。
 
-#### 案例 3：非矩形板框報錯處理（L 型板）
-- **來源與授權**：自建 MIT 夾具 `fixtures/non_rect_lshape/`（6 頂點 L 型板，面積比 `0.75`）
-- **預期結果**：退出碼 `2`，`stderr` 輸出：
+#### 案例 3：非矩形板框报错处理（L 型板）
+- **来源与授权**：自建 MIT 夹具 `fixtures/non_rect_lshape/`（6 顶点 L 型板，面积比 `0.75`）
+- **预期结果**：退出码 `2`，`stderr` 输出：
   ```json
   {"ok": false, "error_type": "UnsupportedBoardError", "message": "Non-rectangular board outline detected (6 vertices, area ratio 0.75); v1 supports rectangular and rounded-rectangular boards only."}
   ```
 
 ---
 
-### 視覺預覽示例（自建 MIT 圓角矩形基準板 `fixtures/rounded_rect_m3/`）
+### 视觉预览示例（自建 MIT 圆角矩形基准板 `fixtures/rounded_rect_m3/`）
 
-靜態視圖預覽（同時自動生成可 360° 互動拖拽與 Z 軸爆炸的單檔 `preview_3d.html`）：
+静态视图预览（同时自动生成可 360° 交互拖拽与 Z 轴爆炸的单文件 `preview_3d.html`）：
 
-![圓角矩形基準板外殼預覽](docs/assets/preview_rounded_rect_m3.png)
+![圆角矩形基准板外壳预览](docs/assets/preview_rounded_rect_m3.png)
 
 ---
 
-## 七、輕量 MCP Server 接入（工具生態集成）
+## 七、轻量 MCP Server 接入（工具生态集成）
 
 ```json
 {
@@ -186,11 +186,11 @@ eprj3-enclosure writeback \
 }
 ```
 
-提供 4 個確定性工具：`parse_eprj3`、`generate_enclosure`、`writeback_keepouts`、`get_default_config`。
+提供 4 个确定性工具：`parse_eprj3`、`generate_enclosure`、`writeback_keepouts`、`get_default_config`。
 
 ---
 
-## 八、授權聲明
+## 八、授权声明
 
-- 本倉庫原創代碼與自建夾具（`fixtures/non_rect_lshape/`、`fixtures/rounded_rect_m3/`）採用 [MIT License](LICENSE)。
-- 外部開源樣本歸原作者所有，未隨倉庫打包分發：`CH32H417_Logic_Analyzer_Mini`（作者 `Calvariaa` / 立創原工程 `q2h2`，GPL-3.0）；`easyeda-eprj3-format` 官方範例（EasyEDA 官方文檔倉庫）。
+- 本仓库原创代码与自建夹具（`fixtures/non_rect_lshape/`、`fixtures/rounded_rect_m3/`）采用 [MIT License](LICENSE)。
+- 外部开源样本归原作者所有，未随仓库打包分发：`CH32H417_Logic_Analyzer_Mini`（作者 `Calvariaa` / 立创原工程 `q2h2`，GPL-3.0）；`easyeda-eprj3-format` 官方示例（EasyEDA 官方文档仓库）。

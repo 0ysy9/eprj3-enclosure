@@ -125,7 +125,7 @@ def compute_printability_check(
     if bosses and cfg.boss_top_cbore_depth_mm > 0 and cfg.boss_top_cbore_d_mm > cfg.boss_top_hole_d_mm:
         cbore_note = (
             f"上壳顶面含 {len(bosses)} 处沉头孔（Ø{cfg.boss_top_cbore_d_mm} mm → Ø{cfg.boss_top_hole_d_mm} mm）；"
-            "上壳倒扣打印时沉头台阶存在小跨度悬垂，切片可开启桥梁检测或打印后轻微扩孔修整。"
+            "上壳倒扣打印时沉头台阶存在小跨度悬垂，切片可开启桥接检测或打印后轻微扩孔修整。"
         )
 
     bridging_check = {
