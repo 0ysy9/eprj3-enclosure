@@ -7,7 +7,7 @@ name = "eprj3-enclosure"
 version = "0.1.0"
 description = "Automatic parametric 3D enclosure generator and Keepout write-back tool for JLCEDA Pro (.eprj3/.epro2)"
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
 requires-python = ">=3.10"
 dependencies = []
 
