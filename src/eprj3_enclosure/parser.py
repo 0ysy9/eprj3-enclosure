@@ -426,7 +426,12 @@ def infer_header_orientation(attrs: dict[str, Any], fp_title: str) -> str:
     return "vertical"
 
 
-def extract_height_mm(category: str, attrs: dict[str, Any], fp_title: str) -> dict[str, Any]:
+def extract_height_mm(
+    category: str,
+    attrs: dict[str, Any],
+    fp_title: str,
+    header_orientation: str | None = None,
+) -> dict[str, Any]:
     """Extract component height with strict provenance; never silently guess."""
     if category == "mounting_hole":
         return {"height_mm": 0.0, "source": "mechanical_hole", "estimated_needs_confirmation": False}
@@ -451,6 +456,13 @@ def extract_height_mm(category: str, attrs: dict[str, Any], fp_title: str) -> di
                     "source": f"parsed_name:{field_name}",
                     "estimated_needs_confirmation": False,
                 }
+
+    if category == "header" and header_orientation == "horizontal":
+        return {
+            "height_mm": 4.50,
+            "source": "category_default:header_horizontal (Typical horizontal/right-angle pin header)",
+            "estimated_needs_confirmation": True,
+        }
 
     default_h, reason = ESTIMATED_HEIGHT_DEFAULTS_MM.get(category, ESTIMATED_HEIGHT_DEFAULTS_MM["unknown"])
     return {
@@ -628,8 +640,8 @@ def parse_project(input_path: str | Path) -> dict[str, Any]:
             or cid
         )
         category = classify_component(designator, dev_meta_attrs, fp_title, fp_geom)
-        height_info = extract_height_mm(category, dev_meta_attrs, fp_title)
         header_orientation = infer_header_orientation(dev_meta_attrs, fp_title) if category == "header" else None
+        height_info = extract_height_mm(category, dev_meta_attrs, fp_title, header_orientation=header_orientation)
 
         if category == "mounting_hole" and fp_geom["round_holes"]:
             rh = fp_geom["round_holes"][0]

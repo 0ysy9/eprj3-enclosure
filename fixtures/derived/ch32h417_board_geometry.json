@@ -2067,8 +2067,8 @@
       "facing_edge": null,
       "facing_detail": null,
       "height": {
-        "height_mm": 8.5,
-        "source": "category_default:header (Typical 2.54mm vertical pin header)",
+        "height_mm": 4.5,
+        "source": "category_default:header_horizontal (Typical horizontal/right-angle pin header)",
         "estimated_needs_confirmation": true
       },
       "has_model3d_ref": true,

@@ -13,12 +13,15 @@ import json
 from pathlib import Path
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+try:
+    from mcp.server.mcpserver import MCPServer as _MCPServer
+except ImportError:  # mcp 1.x compatibility
+    from mcp.server.fastmcp import FastMCP as _MCPServer
 
 from .config import EnclosureConfig
 from .parser import parse_project
 
-mcp = FastMCP("eprj3-enclosure")
+mcp = _MCPServer("eprj3-enclosure")
 
 
 @mcp.tool()
