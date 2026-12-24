@@ -474,8 +474,9 @@ def generate_enclosure_artifacts(
     outdir: str | Path,
     cfg: EnclosureConfig | None = None,
     render_preview: bool = True,
+    render_html_preview: bool = True,
 ) -> dict[str, Any]:
-    """Generate STL/STEP shells, assembly reports (JSON + Markdown), and optional preview PNG."""
+    """Generate STL/STEP shells, assembly reports (JSON + Markdown), and optional previews."""
     cfg = cfg or EnclosureConfig()
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
@@ -553,8 +554,16 @@ def generate_enclosure_artifacts(
             "bottom_shell_step": lower_step.name,
             "top_shell_step": upper_step.name,
             "preview_png": preview_name,
+            "preview_3d_html": None,
         },
     }
+
+    if render_html_preview:
+        from .preview_html import render_preview_html
+
+        html_path = out / "preview_3d.html"
+        render_preview_html(geom, cfg, report, lower_stl, upper_stl, html_path)
+        report["artifacts"]["preview_3d_html"] = html_path.name
 
     (out / "assembly_report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
