@@ -145,8 +145,15 @@ _WRITE_JS = (
     "const staleIds = __CLI__.args.staleIds || [];\n"
     + _WAIT_READY_SNIPPET
     + r"""
+let deletedStaleCount = 0;
 if (staleIds.length > 0) {
-  try { await eda.pcb_PrimitiveRegion.delete(staleIds); } catch (_) {}
+  const existing = await eda.pcb_PrimitiveRegion.getAll();
+  const existingSet = new Set(existing.map(r => r.getState_PrimitiveId()));
+  const toDelete = staleIds.filter(id => existingSet.has(id));
+  if (toDelete.length > 0) {
+    await eda.pcb_PrimitiveRegion.delete(toDelete);
+    deletedStaleCount = toDelete.length;
+  }
 }
 const beforeRegions = await eda.pcb_PrimitiveRegion.getAll();
 const created = [];
@@ -164,6 +171,7 @@ const saved = await eda.pcb_Document.save();
 if (!saved) throw new Error("pcb_Document.save() returned false");
 return {
   pcbName: pcbs[0].name,
+  deletedStaleCount,
   beforeRegionCount: beforeRegions.length,
   createdCount: created.length,
   created,
@@ -174,6 +182,7 @@ return {
 
 _VERIFY_JS = (
     "const expectedItems = __CLI__.args.expectedItems;\n"
+    "const staleIds = __CLI__.args.staleIds || [];\n"
     + _WAIT_READY_SNIPPET
     + r"""
 const allRegions = await eda.pcb_PrimitiveRegion.getAll();
@@ -198,12 +207,14 @@ for (const exp of expectedItems) {
     mismatches.push({ id: exp.id, reason: "attr_mismatch", exp, got });
   }
 }
+const staleRemaining = staleIds.filter(id => byId.has(id));
 return {
   pcbName: pcbs[0].name,
   totalRegionsAfterReopen: allRegions.length,
   expectedCount: expectedItems.length,
   matchedCount: expectedItems.length - mismatches.length,
   mismatches,
+  staleRemaining,
 };
 """
 )
@@ -304,7 +315,7 @@ def writeback_keepouts_to_copy(
                     "--session",
                     sid2,
                     "--args",
-                    json.dumps({"expectedItems": expected_items}),
+                    json.dumps({"expectedItems": expected_items, "staleIds": stale_ids}),
                     "--code-file",
                     "-",
                 ],
@@ -322,6 +333,7 @@ def writeback_keepouts_to_copy(
         roundtrip_pass = (
             roundtrip_pass
             and len(verify_phase["mismatches"]) == 0
+            and len(verify_phase.get("staleRemaining", [])) == 0
             and verify_phase["matchedCount"] == len(specs)
         )
 
