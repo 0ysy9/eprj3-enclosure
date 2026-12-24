@@ -1,0 +1,39 @@
+{"type":"DOCHEAD","ticket":1}||{"docType":"FOOTPRINT","client":"synthetic0000002","uuid":"fp0000000000usbc","version":"1"}|
+{"type":"META","ticket":2,"id":"META"}||{"title":"USB-C_SMD-16P"}|
+{"type":"PAD","ticket":3,"id":"p1"}||{"layerId":1,"num":"A5","centerX":0,"centerY":97.244,"defaultPad":{"padType":"RECT","width":15.748,"height":47.244},"hole":{"holeType":"ROUND","width":0,"height":0}}|
+{"type":"PAD","ticket":4,"id":"p2"}||{"layerId":12,"num":"S1","centerX":-170.472,"centerY":-97.244,"defaultPad":{"padType":"ELLIPSE","width":47.244,"height":70.866},"hole":{"holeType":"SLOT","width":23.622,"height":47.244}}|
+{"type":"PAD","ticket":5,"id":"p3"}||{"layerId":12,"num":"S2","centerX":170.472,"centerY":-97.244,"defaultPad":{"padType":"ELLIPSE","width":47.244,"height":70.866},"hole":{"holeType":"SLOT","width":23.622,"height":47.244}}|
+{"type":"POLY","ticket":6,"id":"s1"}||{"layerId":3,"width":6,"path":[-175.984,-200.394,"L",175.984,-200.394,175.984,97.244,-175.984,97.244,-175.984,-200.394]}|
+{"type":"DOCHEAD","ticket":10}||{"docType":"FOOTPRINT","client":"synthetic0000002","uuid":"fp0000000000btn1","version":"1"}|
+{"type":"META","ticket":11,"id":"META"}||{"title":"SW-SMD_4P-L5.1-W5.1_H1.5"}|
+{"type":"POLY","ticket":12,"id":"s2"}||{"layerId":3,"width":6,"path":[-100.394,-100.394,"L",100.394,-100.394,100.394,100.394,-100.394,100.394,-100.394,-100.394]}|
+{"type":"DOCHEAD","ticket":20}||{"docType":"FOOTPRINT","client":"synthetic0000002","uuid":"fp0000000000led1","version":"1"}|
+{"type":"META","ticket":21,"id":"META"}||{"title":"LED-SMD_0603"}|
+{"type":"POLY","ticket":22,"id":"s3"}||{"layerId":3,"width":6,"path":[-31.496,-15.748,"L",31.496,-15.748,31.496,15.748,-31.496,15.748,-31.496,-15.748]}|
+{"type":"DOCHEAD","ticket":30}||{"docType":"FOOTPRINT","client":"synthetic0000002","uuid":"fp0000000000hdr1","version":"1"}|
+{"type":"META","ticket":31,"id":"META"}||{"title":"HDR-TH_4P-P2.54-V-M"}|
+{"type":"POLY","ticket":32,"id":"s4"}||{"layerId":3,"width":6,"path":[-200.0,-50.0,"L",200.0,-50.0,200.0,50.0,-200.0,50.0,-200.0,-50.0]}|
+{"type":"DOCHEAD","ticket":40}||{"docType":"DEVICE","client":"synthetic0000002","uuid":"dv0000000000usbc","version":"1"}|
+{"type":"META","ticket":41,"id":"META"}||{"title":"USB-C-16P","attributes":{"Connector Type":"Type-C","FootprintName":"{\"name\":\"USB-C_SMD-16P\",\"uuid\":\"fp0000000000usbc\"}"}}|
+{"type":"DOCHEAD","ticket":42}||{"docType":"DEVICE","client":"synthetic0000002","uuid":"dv0000000000btn1","version":"1"}|
+{"type":"META","ticket":43,"id":"META"}||{"title":"TACT-5x5","attributes":{"Switch Height":"1.5mm","FootprintName":"{\"name\":\"SW-SMD_4P-L5.1-W5.1_H1.5\",\"uuid\":\"fp0000000000btn1\"}"}}|
+{"type":"DOCHEAD","ticket":44}||{"docType":"DEVICE","client":"synthetic0000002","uuid":"dv0000000000led1","version":"1"}|
+{"type":"META","ticket":45,"id":"META"}||{"title":"LED-0603R","attributes":{"3D Model Title":"LED0603_L1.6-W0.8-H0.6","FootprintName":"{\"name\":\"LED-SMD_0603\",\"uuid\":\"fp0000000000led1\"}"}}|
+{"type":"DOCHEAD","ticket":46}||{"docType":"DEVICE","client":"synthetic0000002","uuid":"dv0000000000hdr1","version":"1"}|
+{"type":"META","ticket":47,"id":"META"}||{"title":"HDR-4P-2.54","attributes":{"LCSC Part Name":"2.54mm 4P 直插排针","FootprintName":"{\"name\":\"HDR-TH_4P-P2.54-V-M\",\"uuid\":\"fp0000000000hdr1\"}"}}|
+{"type":"DOCHEAD","ticket":50}||{"docType":"PCB","client":"synthetic0000002","uuid":"a1b2c3d4e5f60002","version":"1"}|
+{"type":"META","ticket":51,"id":"META"}||{"title":"PCB1","board":"b100000000000002"}|
+{"type":"LAYER_PHYS","ticket":52,"id":["LAYER_PHYS",361]}||{"material":"FR4","thickness":62.9921,"permittivity":4.5,"lossTangent":0,"isKeepIsland":true,"zIndex":1001}|
+{"type":"POLY","ticket":53,"id":"2222222222222221"}||{"partitionId":"","groupId":0,"netName":"","layerId":11,"width":10,"path":["R",0,1574.8031,2362.2047,1574.8031,0,118.1102],"locked":false,"zIndex":-1,"polyType":"BOARD_OUTLINE"}|
+{"type":"PAD","ticket":54,"id":"mh10000000000001"}||{"layerId":12,"num":"MH1","centerX":157.4803,"centerY":157.4803,"plated":false,"netName":"","hole":{"holeType":"ROUND","width":125.9843,"height":125.9843},"defaultPad":{"padType":"ELLIPSE","width":220.4724,"height":220.4724}}|
+{"type":"PAD","ticket":55,"id":"mh10000000000002"}||{"layerId":12,"num":"MH2","centerX":2204.7244,"centerY":157.4803,"plated":false,"netName":"","hole":{"holeType":"ROUND","width":125.9843,"height":125.9843},"defaultPad":{"padType":"ELLIPSE","width":220.4724,"height":220.4724}}|
+{"type":"PAD","ticket":56,"id":"mh10000000000003"}||{"layerId":12,"num":"MH3","centerX":2204.7244,"centerY":1417.3228,"plated":false,"netName":"","hole":{"holeType":"ROUND","width":125.9843,"height":125.9843},"defaultPad":{"padType":"ELLIPSE","width":220.4724,"height":220.4724}}|
+{"type":"PAD","ticket":57,"id":"mh10000000000004"}||{"layerId":12,"num":"MH4","centerX":157.4803,"centerY":1417.3228,"plated":false,"netName":"","hole":{"holeType":"ROUND","width":125.9843,"height":125.9843},"defaultPad":{"padType":"ELLIPSE","width":220.4724,"height":220.4724}}|
+{"type":"COMPONENT","ticket":60,"id":"c100000000000001"}||{"layerId":1,"x":137.7953,"y":787.4016,"angle":270,"attrs":{"DeviceName":"{\"name\":\"USB-C-16P\",\"uuid\":\"dv0000000000usbc\"}"}}|
+{"type":"ATTR","ticket":61,"id":"a100000000000001"}||{"parentId":"c100000000000001","key":"Designator","value":"J1"}|
+{"type":"COMPONENT","ticket":62,"id":"c100000000000002"}||{"layerId":1,"x":1811.0236,"y":787.4016,"angle":0,"attrs":{"DeviceName":"{\"name\":\"TACT-5x5\",\"uuid\":\"dv0000000000btn1\"}"}}|
+{"type":"ATTR","ticket":63,"id":"a100000000000002"}||{"parentId":"c100000000000002","key":"Designator","value":"SW1"}|
+{"type":"COMPONENT","ticket":64,"id":"c100000000000003"}||{"layerId":1,"x":1811.0236,"y":1181.1024,"angle":0,"attrs":{"DeviceName":"{\"name\":\"LED-0603R\",\"uuid\":\"dv0000000000led1\"}"}}|
+{"type":"ATTR","ticket":65,"id":"a100000000000003"}||{"parentId":"c100000000000003","key":"Designator","value":"LED1"}|
+{"type":"COMPONENT","ticket":66,"id":"c100000000000004"}||{"layerId":1,"x":1181.1024,"y":1259.8425,"angle":0,"attrs":{"DeviceName":"{\"name\":\"HDR-4P-2.54\",\"uuid\":\"dv0000000000hdr1\"}"}}|
+{"type":"ATTR","ticket":67,"id":"a100000000000004"}||{"parentId":"c100000000000004","key":"Designator","value":"H1"}|

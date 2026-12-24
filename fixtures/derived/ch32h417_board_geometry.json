@@ -1,0 +1,2748 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "ch32h417_logic_analyzer",
+  "source_file": "逻辑分析仪.epru",
+  "board": {
+    "supported": true,
+    "shape": "rectangle",
+    "corner_radius_mm": 0.0,
+    "vertex_count": 4,
+    "min_x_mm": 0.0,
+    "max_x_mm": 33.3756,
+    "min_y_mm": 0.0254,
+    "max_y_mm": 33.401,
+    "width_mm": 33.3756,
+    "height_mm": 33.3756,
+    "reason": null,
+    "source": "POLY:layer11:BOARD_OUTLINE",
+    "thickness_mm": 1.5862,
+    "thickness_estimated": false
+  },
+  "mounting_holes": [],
+  "rejected_hole_candidates": [
+    {
+      "id": "e58b432612d5acff",
+      "source": "standalone_pad",
+      "name": "1",
+      "x_mm": 11.9559,
+      "y_mm": 13.3635,
+      "drill_diameter_mm": 2.4384,
+      "pad_diameter_mm": 3.048,
+      "plated": true,
+      "net": "GND",
+      "rejected_reason": "Plated interior hole overlapping component U1 (likely thermal/GND pad)"
+    }
+  ],
+  "components": [
+    {
+      "id": "2f4eb4991b04840f",
+      "designator": "C26",
+      "device_name": "FCC0402N200J500AT",
+      "lcsc_part": "C5137579",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 14.6222,
+      "y_mm": 7.449,
+      "rotation_deg": 180.0,
+      "world_bbox_mm": {
+        "min_x": 13.7484,
+        "max_x": 15.496,
+        "min_y": 6.9494,
+        "max_y": 7.9486,
+        "w_x": 1.7476,
+        "w_y": 0.9992
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "3329ce1d3c4a5577",
+      "designator": "C27",
+      "device_name": "FCC0402N200J500AT",
+      "lcsc_part": "C5137579",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 12.8962,
+      "y_mm": 7.449,
+      "rotation_deg": 180.0,
+      "world_bbox_mm": {
+        "min_x": 12.0224,
+        "max_x": 13.77,
+        "min_y": 6.9494,
+        "max_y": 7.9486,
+        "w_x": 1.7476,
+        "w_y": 0.9992
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "a12688a859959feb",
+      "designator": "C30",
+      "device_name": "CL05B104KO5NNNC",
+      "lcsc_part": "C1525",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 8.8044,
+      "y_mm": 3.8608,
+      "rotation_deg": 180.0,
+      "world_bbox_mm": {
+        "min_x": 7.9306,
+        "max_x": 9.6782,
+        "min_y": 3.3612,
+        "max_y": 4.3604,
+        "w_x": 1.7476,
+        "w_y": 0.9992
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "e2f2d6789e103b57",
+      "designator": "C31",
+      "device_name": "CGA0402X5R105K160GT",
+      "lcsc_part": "C6119792",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 8.8044,
+      "y_mm": 4.9784,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 7.9306,
+        "max_x": 9.6782,
+        "min_y": 4.4788,
+        "max_y": 5.478,
+        "w_x": 1.7476,
+        "w_y": 0.9992
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "8d920f8ac0c1df60",
+      "designator": "C32",
+      "device_name": "CL05B104KO5NNNC",
+      "lcsc_part": "C1525",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 6.1235,
+      "y_mm": 7.2925,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 5.6239,
+        "max_x": 6.6231,
+        "min_y": 6.4187,
+        "max_y": 8.1663,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "067eeca63cb50268",
+      "designator": "C33",
+      "device_name": "CL05B104KO5NNNC",
+      "lcsc_part": "C1525",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 7.2455,
+      "y_mm": 7.2925,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 6.7459,
+        "max_x": 7.7451,
+        "min_y": 6.4187,
+        "max_y": 8.1663,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "64ba0e13faa42840",
+      "designator": "C36",
+      "device_name": "HGC0603R5106M160NTHJ",
+      "lcsc_part": "C7472959",
+      "footprint": "C0603",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 28.199,
+      "y_mm": 16.9656,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 27.489,
+        "max_x": 28.9091,
+        "min_y": 15.5756,
+        "max_y": 18.3555,
+        "w_x": 1.4201,
+        "w_y": 2.7799
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.8,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0603_L1.6-W0.8-H0.8"
+    },
+    {
+      "id": "b51415a7e36de65c",
+      "designator": "C37",
+      "device_name": "CL05B104KO5NNNC",
+      "lcsc_part": "C1525",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 26.675,
+      "y_mm": 16.9148,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 26.1754,
+        "max_x": 27.1746,
+        "min_y": 16.041,
+        "max_y": 17.7886,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "17fe841ebcf81bb4",
+      "designator": "C38",
+      "device_name": "HGC0603R5106M160NTHJ",
+      "lcsc_part": "C7472959",
+      "footprint": "C0603",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 23.46,
+      "y_mm": 12.189,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 22.75,
+        "max_x": 24.1701,
+        "min_y": 10.799,
+        "max_y": 13.5789,
+        "w_x": 1.4201,
+        "w_y": 2.7799
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.8,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0603_L1.6-W0.8-H0.8"
+    },
+    {
+      "id": "2d9fbefa354f0ece",
+      "designator": "C39",
+      "device_name": "CL05B104KO5NNNC",
+      "lcsc_part": "C1525",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 24.99,
+      "y_mm": 12.393,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 24.4904,
+        "max_x": 25.4896,
+        "min_y": 11.5192,
+        "max_y": 13.2668,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "67af6ab3cddc115c",
+      "designator": "C40",
+      "device_name": "GJM1555C1H4R7BB01D",
+      "lcsc_part": "C161327",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 21.6458,
+      "y_mm": 14.6284,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 21.1462,
+        "max_x": 22.1454,
+        "min_y": 13.7546,
+        "max_y": 15.5022,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "c94f3e8aca8d3299",
+      "designator": "C41",
+      "device_name": "HGC0603R5106M160NTHJ",
+      "lcsc_part": "C7472959",
+      "footprint": "C0603",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 24.8412,
+      "y_mm": 18.6196,
+      "rotation_deg": 180.0,
+      "world_bbox_mm": {
+        "min_x": 23.4512,
+        "max_x": 26.2311,
+        "min_y": 17.9095,
+        "max_y": 19.3296,
+        "w_x": 2.7799,
+        "w_y": 1.4201
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.8,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0603_L1.6-W0.8-H0.8"
+    },
+    {
+      "id": "b4794eaca47c79a9",
+      "designator": "C42",
+      "device_name": "GJM1555C1H150FB01D",
+      "lcsc_part": "C441742",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 24.9174,
+      "y_mm": 25.1714,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 24.4178,
+        "max_x": 25.417,
+        "min_y": 24.2976,
+        "max_y": 26.0452,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "c332acfd2625a70d",
+      "designator": "C43",
+      "device_name": "GJM1555C1H150FB01D",
+      "lcsc_part": "C441742",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 23.6474,
+      "y_mm": 25.1714,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 23.1478,
+        "max_x": 24.147,
+        "min_y": 24.2976,
+        "max_y": 26.0452,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "132cababf21084fa",
+      "designator": "C44",
+      "device_name": "GJM1555C1H150FB01D",
+      "lcsc_part": "C441742",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 22.3774,
+      "y_mm": 25.1714,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 21.8778,
+        "max_x": 22.877,
+        "min_y": 24.2976,
+        "max_y": 26.0452,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "407d2e16d725f5c2",
+      "designator": "C45",
+      "device_name": "GJM1555C1H150FB01D",
+      "lcsc_part": "C441742",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 21.1074,
+      "y_mm": 25.1714,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 20.6078,
+        "max_x": 21.607,
+        "min_y": 24.2976,
+        "max_y": 26.0452,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "cc87895af8791967",
+      "designator": "C46",
+      "device_name": "GJM1555C1H150FB01D",
+      "lcsc_part": "C441742",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 18.5674,
+      "y_mm": 25.1714,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 18.0678,
+        "max_x": 19.067,
+        "min_y": 24.2976,
+        "max_y": 26.0452,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "c70d6240fe4ad536",
+      "designator": "C47",
+      "device_name": "GJM1555C1H150FB01D",
+      "lcsc_part": "C441742",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 17.2974,
+      "y_mm": 25.1714,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 16.7978,
+        "max_x": 17.797,
+        "min_y": 24.2976,
+        "max_y": 26.0452,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "80753ed44c8d01dd",
+      "designator": "C48",
+      "device_name": "GJM1555C1H150FB01D",
+      "lcsc_part": "C441742",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 16.0274,
+      "y_mm": 25.1714,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 15.5278,
+        "max_x": 16.527,
+        "min_y": 24.2976,
+        "max_y": 26.0452,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "6ad53cf2899cb728",
+      "designator": "C49",
+      "device_name": "GJM1555C1H150FB01D",
+      "lcsc_part": "C441742",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 14.7574,
+      "y_mm": 25.1714,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 14.2578,
+        "max_x": 15.257,
+        "min_y": 24.2976,
+        "max_y": 26.0452,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "4e4382db4fad0761",
+      "designator": "C50",
+      "device_name": "GJM1555C1H150FB01D",
+      "lcsc_part": "C441742",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 12.2174,
+      "y_mm": 25.1714,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 11.7178,
+        "max_x": 12.717,
+        "min_y": 24.2976,
+        "max_y": 26.0452,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "c628c861ad492ba5",
+      "designator": "C51",
+      "device_name": "GJM1555C1H150FB01D",
+      "lcsc_part": "C441742",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 10.9474,
+      "y_mm": 25.1714,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 10.4478,
+        "max_x": 11.447,
+        "min_y": 24.2976,
+        "max_y": 26.0452,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "57a031cfc25abb48",
+      "designator": "C52",
+      "device_name": "GJM1555C1H150FB01D",
+      "lcsc_part": "C441742",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 9.6774,
+      "y_mm": 25.1714,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 9.1778,
+        "max_x": 10.177,
+        "min_y": 24.2976,
+        "max_y": 26.0452,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "6dada8b03875545d",
+      "designator": "C53",
+      "device_name": "GJM1555C1H150FB01D",
+      "lcsc_part": "C441742",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 8.4074,
+      "y_mm": 25.1714,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 7.9078,
+        "max_x": 8.907,
+        "min_y": 24.2976,
+        "max_y": 26.0452,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "7fffbd2da116c4bb",
+      "designator": "C54",
+      "device_name": "GJM1555C1H150FB01D",
+      "lcsc_part": "C441742",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 5.8674,
+      "y_mm": 25.1714,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 5.3678,
+        "max_x": 6.367,
+        "min_y": 24.2976,
+        "max_y": 26.0452,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "bf3310f80e2ca534",
+      "designator": "C55",
+      "device_name": "GJM1555C1H150FB01D",
+      "lcsc_part": "C441742",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 4.5974,
+      "y_mm": 25.1714,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 4.0978,
+        "max_x": 5.097,
+        "min_y": 24.2976,
+        "max_y": 26.0452,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "8b2646becde52e5b",
+      "designator": "C56",
+      "device_name": "GJM1555C1H150FB01D",
+      "lcsc_part": "C441742",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 3.3274,
+      "y_mm": 25.1714,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 2.8278,
+        "max_x": 3.827,
+        "min_y": 24.2976,
+        "max_y": 26.0452,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "a909d593a80a5e1e",
+      "designator": "C57",
+      "device_name": "GJM1555C1H150FB01D",
+      "lcsc_part": "C441742",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 2.0574,
+      "y_mm": 25.1714,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 1.5578,
+        "max_x": 2.557,
+        "min_y": 24.2976,
+        "max_y": 26.0452,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "6e6f8759e2243f77",
+      "designator": "C58",
+      "device_name": "CL05B104KO5NNNC",
+      "lcsc_part": "C1525",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 28.8036,
+      "y_mm": 20.2692,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 27.9298,
+        "max_x": 29.6774,
+        "min_y": 19.7696,
+        "max_y": 20.7688,
+        "w_x": 1.7476,
+        "w_y": 0.9992
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "dd70dcb33249dce1",
+      "designator": "CN1",
+      "device_name": "X1321FR-2x20-C43D24",
+      "lcsc_part": "C2881906",
+      "footprint": "CONN-TH_40P_X1321FR-2X20-C43D24",
+      "category": "connector",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 13.4874,
+      "y_mm": 28.3718,
+      "rotation_deg": 180.0,
+      "world_bbox_mm": {
+        "min_x": 0.4925,
+        "max_x": 26.7024,
+        "min_y": 27.0067,
+        "max_y": 33.3568,
+        "w_x": 26.2099,
+        "w_y": 6.3501
+      },
+      "facing_edge": "top",
+      "facing_detail": "pad_asymmetry=None, nearest_edge=top, overhang_mm=-0.044",
+      "height": {
+        "height_mm": 5.0,
+        "source": "category_default:connector (Typical board-edge connector)",
+        "estimated_needs_confirmation": true
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "CONN-TH_40P_X1321FR-2X20-C43D24"
+    },
+    {
+      "id": "f304c7e3e2e15238",
+      "designator": "H1",
+      "device_name": "PH2.54-1X5P-H25",
+      "lcsc_part": "C42431835",
+      "footprint": "HDR-TH_5P-P2.54-V-M-3",
+      "category": "header",
+      "header_orientation": "vertical",
+      "side": "top",
+      "x_mm": 1.326,
+      "y_mm": 6.426,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 0.056,
+        "max_x": 2.596,
+        "min_y": 0.076,
+        "max_y": 12.776,
+        "w_x": 2.54,
+        "w_y": 12.7
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 8.5,
+        "source": "category_default:header (Typical 2.54mm vertical pin header)",
+        "estimated_needs_confirmation": true
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "HDR-TH_5P-P2.54-V-M-3"
+    },
+    {
+      "id": "3ddf5ff2cc8d044e",
+      "designator": "L1",
+      "device_name": "FNR3015S2R2MT",
+      "lcsc_part": "C167747",
+      "footprint": "IND-SMD_L3.0-W3.0_FNR30XXS",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 27.591,
+      "y_mm": 13.056,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 26.0148,
+        "max_x": 29.1672,
+        "min_y": 11.056,
+        "max_y": 15.056,
+        "w_x": 3.1524,
+        "w_y": 4.0
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 1.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "IND-SMD_L3.0-W3.0-H1.5_FNR30XXS"
+    },
+    {
+      "id": "517fe2a749de44cf",
+      "designator": "R1",
+      "device_name": "FRC0402F5101TS",
+      "lcsc_part": "C2906874",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 5.5536,
+      "y_mm": 5.0292,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 4.6094,
+        "max_x": 6.4978,
+        "min_y": 4.5306,
+        "max_y": 5.5278,
+        "w_x": 1.8884,
+        "w_y": 0.9972
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "517f8dec9fba8944",
+      "designator": "R2",
+      "device_name": "FRC0402F5101TS",
+      "lcsc_part": "C2906874",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 5.5536,
+      "y_mm": 3.9116,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 4.6094,
+        "max_x": 6.4978,
+        "min_y": 3.413,
+        "max_y": 4.4102,
+        "w_x": 1.8884,
+        "w_y": 0.9972
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "56fbe200bfdd9473",
+      "designator": "R3",
+      "device_name": "RT0402BRD07100KL",
+      "lcsc_part": "C852472",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 20.3758,
+      "y_mm": 14.6284,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 19.8772,
+        "max_x": 20.8744,
+        "min_y": 13.6842,
+        "max_y": 15.5726,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "165faa25c94465e0",
+      "designator": "R4",
+      "device_name": "RT0402BRD07100KL",
+      "lcsc_part": "C852472",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 21.6458,
+      "y_mm": 16.762,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 21.1472,
+        "max_x": 22.1444,
+        "min_y": 15.8178,
+        "max_y": 17.7062,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "22ea5f38ed3b03ba",
+      "designator": "R5",
+      "device_name": "RC0402FR-0727KL",
+      "lcsc_part": "C138022",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 20.3758,
+      "y_mm": 16.762,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 19.8772,
+        "max_x": 20.8744,
+        "min_y": 15.8178,
+        "max_y": 17.7062,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "9310b611292aef2f",
+      "designator": "R6",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 24.9174,
+      "y_mm": 25.1714,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 24.4188,
+        "max_x": 25.416,
+        "min_y": 24.2272,
+        "max_y": 26.1156,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "401dc1cee56549a8",
+      "designator": "R7",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 23.6474,
+      "y_mm": 25.1714,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 23.1488,
+        "max_x": 24.146,
+        "min_y": 24.2272,
+        "max_y": 26.1156,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "542dff4353ecd98b",
+      "designator": "R8",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 22.3774,
+      "y_mm": 25.1714,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 21.8788,
+        "max_x": 22.876,
+        "min_y": 24.2272,
+        "max_y": 26.1156,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "8218cf46c316e6cf",
+      "designator": "R9",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 21.1074,
+      "y_mm": 25.1714,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 20.6088,
+        "max_x": 21.606,
+        "min_y": 24.2272,
+        "max_y": 26.1156,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "866fcfced2cd7eee",
+      "designator": "R10",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 18.5674,
+      "y_mm": 25.1714,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 18.0688,
+        "max_x": 19.066,
+        "min_y": 24.2272,
+        "max_y": 26.1156,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "3e2e080d9d75b108",
+      "designator": "R11",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 17.2974,
+      "y_mm": 25.1714,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 16.7988,
+        "max_x": 17.796,
+        "min_y": 24.2272,
+        "max_y": 26.1156,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "81cc7151d7a50edf",
+      "designator": "R12",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 16.0274,
+      "y_mm": 25.1714,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 15.5288,
+        "max_x": 16.526,
+        "min_y": 24.2272,
+        "max_y": 26.1156,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "14972c526bbed424",
+      "designator": "R13",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 14.7574,
+      "y_mm": 25.1714,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 14.2588,
+        "max_x": 15.256,
+        "min_y": 24.2272,
+        "max_y": 26.1156,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "57bb56319ff37efa",
+      "designator": "R14",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 12.2174,
+      "y_mm": 25.1714,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 11.7188,
+        "max_x": 12.716,
+        "min_y": 24.2272,
+        "max_y": 26.1156,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "441446726d2cce66",
+      "designator": "R15",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 10.9474,
+      "y_mm": 25.1714,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 10.4488,
+        "max_x": 11.446,
+        "min_y": 24.2272,
+        "max_y": 26.1156,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "07d1ea35ba10b8fe",
+      "designator": "R16",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 9.6774,
+      "y_mm": 25.1714,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 9.1788,
+        "max_x": 10.176,
+        "min_y": 24.2272,
+        "max_y": 26.1156,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "c0d5956f4ec0b56d",
+      "designator": "R17",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 8.4074,
+      "y_mm": 25.1714,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 7.9088,
+        "max_x": 8.906,
+        "min_y": 24.2272,
+        "max_y": 26.1156,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "4e200770930a055a",
+      "designator": "R18",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 5.8674,
+      "y_mm": 25.1714,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 5.3688,
+        "max_x": 6.366,
+        "min_y": 24.2272,
+        "max_y": 26.1156,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "ff0be9dada9282df",
+      "designator": "R19",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 4.5974,
+      "y_mm": 25.1714,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 4.0988,
+        "max_x": 5.096,
+        "min_y": 24.2272,
+        "max_y": 26.1156,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "cf333dbb1a8f6034",
+      "designator": "R20",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 3.3274,
+      "y_mm": 25.1714,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 2.8288,
+        "max_x": 3.826,
+        "min_y": 24.2272,
+        "max_y": 26.1156,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "c2d765c118d87a15",
+      "designator": "R21",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 2.0574,
+      "y_mm": 25.1714,
+      "rotation_deg": -90.0,
+      "world_bbox_mm": {
+        "min_x": 1.5588,
+        "max_x": 2.556,
+        "min_y": 24.2272,
+        "max_y": 26.1156,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "4587beb369d077b0",
+      "designator": "R22",
+      "device_name": "0402WGF2200TCE",
+      "lcsc_part": "C25091",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 28.7772,
+      "y_mm": 24.9428,
+      "rotation_deg": 180.0,
+      "world_bbox_mm": {
+        "min_x": 27.833,
+        "max_x": 29.7214,
+        "min_y": 24.4442,
+        "max_y": 25.4414,
+        "w_x": 1.8884,
+        "w_y": 0.9972
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "fd586b6ed9e57133",
+      "designator": "R23",
+      "device_name": "RC0402FR-07100RL",
+      "lcsc_part": "C106232",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 28.7772,
+      "y_mm": 26.2128,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 27.833,
+        "max_x": 29.7214,
+        "min_y": 25.7142,
+        "max_y": 26.7114,
+        "w_x": 1.8884,
+        "w_y": 0.9972
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "b0fd93813030e361",
+      "designator": "R24",
+      "device_name": "0402WGF2200TCE",
+      "lcsc_part": "C25091",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 31.0398,
+      "y_mm": 24.9428,
+      "rotation_deg": 180.0,
+      "world_bbox_mm": {
+        "min_x": 30.0956,
+        "max_x": 31.984,
+        "min_y": 24.4442,
+        "max_y": 25.4414,
+        "w_x": 1.8884,
+        "w_y": 0.9972
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "f6622e608fa2b194",
+      "designator": "R25",
+      "device_name": "RC0402FR-07100RL",
+      "lcsc_part": "C106232",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 31.0398,
+      "y_mm": 26.2128,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 30.0956,
+        "max_x": 31.984,
+        "min_y": 25.7142,
+        "max_y": 26.7114,
+        "w_x": 1.8884,
+        "w_y": 0.9972
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "d046e2c38519b447",
+      "designator": "R26",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 29.1365,
+      "y_mm": 4.3799,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 28.6379,
+        "max_x": 29.6351,
+        "min_y": 3.4357,
+        "max_y": 5.3241,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "6ee393e097b84317",
+      "designator": "R27",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 27.0485,
+      "y_mm": 4.3799,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 26.5499,
+        "max_x": 27.5471,
+        "min_y": 3.4357,
+        "max_y": 5.3241,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "75897d65b4b2c976",
+      "designator": "R28",
+      "device_name": "RC0402FR-071KL",
+      "lcsc_part": "C106235",
+      "footprint": "R0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 28.0713,
+      "y_mm": 4.3799,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 27.5727,
+        "max_x": 28.5699,
+        "min_y": 3.4357,
+        "max_y": 5.3241,
+        "w_x": 0.9972,
+        "w_y": 1.8884
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.4,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0402_L1.0-W0.5-H0.4"
+    },
+    {
+      "id": "798a5f3c6c7ffabb",
+      "designator": "RN1",
+      "device_name": "4D03WGF1003T5E",
+      "lcsc_part": "C173315",
+      "footprint": "RES-ARRAY-SMD_0603-8P-L3.2-W1.6-BL",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 23.0124,
+      "y_mm": 22.0218,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 21.1421,
+        "max_x": 24.8823,
+        "min_y": 20.5718,
+        "max_y": 23.4918,
+        "w_x": 3.7402,
+        "w_y": 2.92
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.6,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0603-8P_L3.2-W1.6-H0.6"
+    },
+    {
+      "id": "aa706042719b8087",
+      "designator": "RN2",
+      "device_name": "4D03WGF1003T5E",
+      "lcsc_part": "C173315",
+      "footprint": "RES-ARRAY-SMD_0603-8P-L3.2-W1.6-BL",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 16.6624,
+      "y_mm": 22.0218,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 14.7921,
+        "max_x": 18.5323,
+        "min_y": 20.5718,
+        "max_y": 23.4918,
+        "w_x": 3.7402,
+        "w_y": 2.92
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.6,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0603-8P_L3.2-W1.6-H0.6"
+    },
+    {
+      "id": "d112c2ee5e018a23",
+      "designator": "RN3",
+      "device_name": "4D03WGF1003T5E",
+      "lcsc_part": "C173315",
+      "footprint": "RES-ARRAY-SMD_0603-8P-L3.2-W1.6-BL",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 10.3124,
+      "y_mm": 22.0218,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 8.4421,
+        "max_x": 12.1823,
+        "min_y": 20.5718,
+        "max_y": 23.4918,
+        "w_x": 3.7402,
+        "w_y": 2.92
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.6,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0603-8P_L3.2-W1.6-H0.6"
+    },
+    {
+      "id": "9a8e5594746701f6",
+      "designator": "RN4",
+      "device_name": "4D03WGF1003T5E",
+      "lcsc_part": "C173315",
+      "footprint": "RES-ARRAY-SMD_0603-8P-L3.2-W1.6-BL",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 3.9624,
+      "y_mm": 22.0218,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 2.0921,
+        "max_x": 5.8323,
+        "min_y": 20.5718,
+        "max_y": 23.4918,
+        "w_x": 3.7402,
+        "w_y": 2.92
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.6,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0603-8P_L3.2-W1.6-H0.6"
+    },
+    {
+      "id": "f7a51383550b5214",
+      "designator": "U2",
+      "device_name": "CH9441P",
+      "lcsc_part": null,
+      "footprint": "QFN16_3X3",
+      "category": "ic",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 7.1792,
+      "y_mm": 3.556,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 5.228,
+        "max_x": 9.1304,
+        "min_y": 1.5399,
+        "max_y": 5.2222,
+        "w_x": 3.9024,
+        "w_y": 3.6823
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 1.8,
+        "source": "category_default:ic (Typical SMD IC)",
+        "estimated_needs_confirmation": true
+      },
+      "has_model3d_ref": false,
+      "model3d_title": null
+    },
+    {
+      "id": "47e8f1cb2285ee25",
+      "designator": "U3",
+      "device_name": "CH2003K",
+      "lcsc_part": null,
+      "footprint": "SOT-23-6_LTC6994IS6-1TRMPBF",
+      "category": "ic",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 24.135,
+      "y_mm": 15.7464,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 22.3166,
+        "max_x": 25.6741,
+        "min_y": 13.8164,
+        "max_y": 17.3115,
+        "w_x": 3.3575,
+        "w_y": 3.4951
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 1.8,
+        "source": "category_default:ic (Typical SMD IC)",
+        "estimated_needs_confirmation": true
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "SOT-23-6_LTC6994IS6-1TRMPBF"
+    },
+    {
+      "id": "17655c82c0691a2d",
+      "designator": "U4",
+      "device_name": "OPA2322AIDGKR",
+      "lcsc_part": "C2058180",
+      "footprint": "VSSOP-8_L3.0-W3.0-P0.65-LS5.0-BL",
+      "category": "ic",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 29.9212,
+      "y_mm": 22.5552,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 26.9591,
+        "max_x": 32.9214,
+        "min_y": 20.7957,
+        "max_y": 24.1314,
+        "w_x": 5.9623,
+        "w_y": 3.3357
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 1.1,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "VSSOP-8_L3.0-W3.0-H1.1-LS4.9-P0.65"
+    },
+    {
+      "id": "cbd7ef09fd7a19c7",
+      "designator": "U5",
+      "device_name": "X1321FR-2x04-C43D24",
+      "lcsc_part": "C2881890",
+      "footprint": "HDR-TH_8P-P1.27-H-F-R2-C4-S1.27-W5.8",
+      "category": "header",
+      "header_orientation": "horizontal",
+      "side": "top",
+      "x_mm": 29.972,
+      "y_mm": 28.3718,
+      "rotation_deg": 180.0,
+      "world_bbox_mm": {
+        "min_x": 27.0569,
+        "max_x": 32.887,
+        "min_y": 27.2368,
+        "max_y": 33.3118,
+        "w_x": 5.8301,
+        "w_y": 6.075
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 8.5,
+        "source": "category_default:header (Typical 2.54mm vertical pin header)",
+        "estimated_needs_confirmation": true
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "HDR-TH_8P-P1.27-H-F-R2-C4-S1.27-W5.8"
+    },
+    {
+      "id": "f8d52dbe65d60329",
+      "designator": "USB1",
+      "device_name": "TYPE-C 24P QCHT",
+      "lcsc_part": "C456013",
+      "footprint": "TYPE-C-SMD_TYPE-C-24P-QCHT",
+      "category": "usb_c",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 28.042,
+      "y_mm": 5.6882,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 23.0519,
+        "max_x": 33.0321,
+        "min_y": 0.0007,
+        "max_y": 9.8507,
+        "w_x": 9.9802,
+        "w_y": 9.85
+      },
+      "facing_edge": "bottom",
+      "facing_detail": "pad_asymmetry=bottom, nearest_edge=bottom, overhang_mm=0.025",
+      "height": {
+        "height_mm": 3.26,
+        "source": "category_default:usb_c (Typical SMD USB-C receptacle)",
+        "estimated_needs_confirmation": true
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "TYPE-C-SMD_TYPE-C-24P-QCHT"
+    },
+    {
+      "id": "399c0cb697bf910a",
+      "designator": "X1",
+      "device_name": "XL2EL89CSI-111YLC-25M",
+      "lcsc_part": "C5280577",
+      "footprint": "CRYSTAL-SMD_4P-L3.2-W2.5-BL",
+      "category": "ic",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 13.7592,
+      "y_mm": 5.036,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 11.502,
+        "max_x": 15.7878,
+        "min_y": 3.1289,
+        "max_y": 6.7147,
+        "w_x": 4.2858,
+        "w_y": 3.5858
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 1.8,
+        "source": "category_default:ic (Typical SMD IC)",
+        "estimated_needs_confirmation": true
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "CRYSTAL-SMD_4P-L3.2-W2.5-BL"
+    },
+    {
+      "id": "eda899fd125bc35a",
+      "designator": "C1",
+      "device_name": "CL05B104KO5NNNC",
+      "lcsc_part": "C1525",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 9.8427,
+      "y_mm": 10.0981,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 9.3431,
+        "max_x": 10.3423,
+        "min_y": 9.2243,
+        "max_y": 10.9719,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "d53f90b3a43e2cfb",
+      "designator": "C2",
+      "device_name": "CGA0402X5R475M250GT",
+      "lcsc_part": "C6119795",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 8.7717,
+      "y_mm": 10.0981,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 8.2721,
+        "max_x": 9.2713,
+        "min_y": 9.2243,
+        "max_y": 10.9719,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "3679fb12278c9948",
+      "designator": "C3",
+      "device_name": "CL05B104KO5NNNC",
+      "lcsc_part": "C1525",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 11.8831,
+      "y_mm": 10.0981,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 11.3835,
+        "max_x": 12.3827,
+        "min_y": 9.2243,
+        "max_y": 10.9719,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "5daf087d44d7693b",
+      "designator": "C4",
+      "device_name": "CGA0402X5R475M250GT",
+      "lcsc_part": "C6119795",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 12.9542,
+      "y_mm": 10.0981,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 12.4546,
+        "max_x": 13.4538,
+        "min_y": 9.2243,
+        "max_y": 10.9719,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "bd9e37afaf4e6a04",
+      "designator": "C5",
+      "device_name": "CL05B104KO5NNNC",
+      "lcsc_part": "C1525",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 10.779,
+      "y_mm": 10.0981,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 10.2794,
+        "max_x": 11.2786,
+        "min_y": 9.2243,
+        "max_y": 10.9719,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "da3e80cdf12962cb",
+      "designator": "C6",
+      "device_name": "CL05B104KO5NNNC",
+      "lcsc_part": "C1525",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 14.0427,
+      "y_mm": 10.086,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 13.5431,
+        "max_x": 14.5423,
+        "min_y": 9.2122,
+        "max_y": 10.9598,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "231f41e28bb1eaf8",
+      "designator": "C7",
+      "device_name": "CGA0402X5R475M250GT",
+      "lcsc_part": "C6119795",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 15.1378,
+      "y_mm": 10.086,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 14.6382,
+        "max_x": 15.6374,
+        "min_y": 9.2122,
+        "max_y": 10.9598,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "39dd725615ef2bb3",
+      "designator": "C8",
+      "device_name": "CL05B104KO5NNNC",
+      "lcsc_part": "C1525",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 15.1982,
+      "y_mm": 11.6792,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 14.3244,
+        "max_x": 16.072,
+        "min_y": 11.1796,
+        "max_y": 12.1788,
+        "w_x": 1.7476,
+        "w_y": 0.9992
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "69d3bd31284456df",
+      "designator": "C9",
+      "device_name": "CL05B104KO5NNNC",
+      "lcsc_part": "C1525",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 15.1982,
+      "y_mm": 13.8212,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 14.3244,
+        "max_x": 16.072,
+        "min_y": 13.3216,
+        "max_y": 14.3208,
+        "w_x": 1.7476,
+        "w_y": 0.9992
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "2c8892e3f16c1aac",
+      "designator": "C10",
+      "device_name": "CL05B104KO5NNNC",
+      "lcsc_part": "C1525",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 15.1982,
+      "y_mm": 14.8922,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 14.3244,
+        "max_x": 16.072,
+        "min_y": 14.3926,
+        "max_y": 15.3918,
+        "w_x": 1.7476,
+        "w_y": 0.9992
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "95f8dc05584365c0",
+      "designator": "C11",
+      "device_name": "CGA0402X5R475M250GT",
+      "lcsc_part": "C6119795",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 15.1982,
+      "y_mm": 12.7502,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 14.3244,
+        "max_x": 16.072,
+        "min_y": 12.2506,
+        "max_y": 13.2498,
+        "w_x": 1.7476,
+        "w_y": 0.9992
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "6d1f74923e2eb6ce",
+      "designator": "C12",
+      "device_name": "CGA0402X5R475M250GT",
+      "lcsc_part": "C6119795",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 15.1982,
+      "y_mm": 15.9632,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 14.3244,
+        "max_x": 16.072,
+        "min_y": 15.4636,
+        "max_y": 16.4628,
+        "w_x": 1.7476,
+        "w_y": 0.9992
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "0c3552e97e6037a6",
+      "designator": "C13",
+      "device_name": "CL05B104KO5NNNC",
+      "lcsc_part": "C1525",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 8.718,
+      "y_mm": 11.726,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 7.8442,
+        "max_x": 9.5918,
+        "min_y": 11.2264,
+        "max_y": 12.2256,
+        "w_x": 1.7476,
+        "w_y": 0.9992
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "b5b2d3adc59007ce",
+      "designator": "TP1",
+      "device_name": "Test-Point",
+      "lcsc_part": null,
+      "footprint": "Test-Point-0.5mm",
+      "category": "unknown",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 14.6393,
+      "y_mm": 8.5218,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 14.3893,
+        "max_x": 14.8893,
+        "min_y": 8.2718,
+        "max_y": 8.7718,
+        "w_x": 0.5,
+        "w_y": 0.5
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 3.0,
+        "source": "category_default:unknown (Conservative unknown SMD default)",
+        "estimated_needs_confirmation": true
+      },
+      "has_model3d_ref": false,
+      "model3d_title": ""
+    },
+    {
+      "id": "adb716e7639dca71",
+      "designator": "U1",
+      "device_name": "CH32H417WEU6",
+      "lcsc_part": "C52196060",
+      "footprint": "QFN-68_L8.0-W8.0-P0.40-TL-EP5.8",
+      "category": "ic",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 11.9558,
+      "y_mm": 13.3634,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 7.7158,
+        "max_x": 16.1958,
+        "min_y": 8.7485,
+        "max_y": 17.6034,
+        "w_x": 8.48,
+        "w_y": 8.8549
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 1.8,
+        "source": "category_default:ic (Typical SMD IC)",
+        "estimated_needs_confirmation": true
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "QFN-68_L8.0-W8.0-P0.40-TL-EP5.8"
+    },
+    {
+      "id": "23093571f35a1c2e",
+      "designator": "C14",
+      "device_name": "CL10B105KA8NNNC",
+      "lcsc_part": "C29936",
+      "footprint": "C0603",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 31.4674,
+      "y_mm": 11.2201,
+      "rotation_deg": 180.0,
+      "world_bbox_mm": {
+        "min_x": 30.0774,
+        "max_x": 32.8573,
+        "min_y": 10.51,
+        "max_y": 11.9301,
+        "w_x": 2.7799,
+        "w_y": 1.4201
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.8,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0603_L1.6-W0.8-H0.8"
+    },
+    {
+      "id": "402dff9652688ca5",
+      "designator": "C15",
+      "device_name": "HGC0603R5106M160NTHJ",
+      "lcsc_part": "C7472959",
+      "footprint": "C0603",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 31.4674,
+      "y_mm": 16.4222,
+      "rotation_deg": 180.0,
+      "world_bbox_mm": {
+        "min_x": 30.0774,
+        "max_x": 32.8573,
+        "min_y": 15.7121,
+        "max_y": 17.1322,
+        "w_x": 2.7799,
+        "w_y": 1.4201
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.8,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0603_L1.6-W0.8-H0.8"
+    },
+    {
+      "id": "832c3b9b0c243a8b",
+      "designator": "U6",
+      "device_name": "CH213K",
+      "lcsc_part": "C5456874",
+      "footprint": "SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR",
+      "category": "ic",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 31.2124,
+      "y_mm": 13.8212,
+      "rotation_deg": 0.0,
+      "world_bbox_mm": {
+        "min_x": 29.4423,
+        "max_x": 32.9825,
+        "min_y": 12.285,
+        "max_y": 15.3574,
+        "w_x": 3.5402,
+        "w_y": 3.0724
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 1.1,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "SOT-23-3L_L2.9-W1.6-H1.1-LS2.8-P0.95"
+    },
+    {
+      "id": "984f41448753c571",
+      "designator": "H2",
+      "device_name": "PH2.54-1X2P-H25",
+      "lcsc_part": "C42431798",
+      "footprint": "HDR-TH_2P-P2.54-V-M-4",
+      "category": "header",
+      "header_orientation": "vertical",
+      "side": "top",
+      "x_mm": 1.326,
+      "y_mm": 15.3002,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 0.056,
+        "max_x": 2.596,
+        "min_y": 12.7602,
+        "max_y": 17.8402,
+        "w_x": 2.54,
+        "w_y": 5.08
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 8.5,
+        "source": "category_default:header (Typical 2.54mm vertical pin header)",
+        "estimated_needs_confirmation": true
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "HDR-TH_2P-P2.54-V-M-4"
+    },
+    {
+      "id": "0c0739e05055fd36",
+      "designator": "LED1",
+      "device_name": "HL-EMC3030RGB-S1-W",
+      "lcsc_part": "C699472",
+      "footprint": "LED-SMD_6P-L3.0-W3.0",
+      "category": "led",
+      "header_orientation": null,
+      "side": "bottom",
+      "x_mm": 28.0924,
+      "y_mm": 1.7967,
+      "rotation_deg": 270.0,
+      "world_bbox_mm": {
+        "min_x": 26.5924,
+        "max_x": 29.5924,
+        "min_y": -0.0925,
+        "max_y": 3.2966,
+        "w_x": 3.0,
+        "w_y": 3.3891
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.7,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "LED-SMD_6P-L3.0-W3.0-H0.7"
+    }
+  ],
+  "summary": {
+    "component_count": 90,
+    "mounting_hole_count": 0,
+    "rejected_hole_count": 1,
+    "interface_count": 6,
+    "height_explicit_count": 80,
+    "height_estimated_count": 10,
+    "max_top_height_mm": 8.5,
+    "max_bottom_height_mm": 0.7
+  }
+}

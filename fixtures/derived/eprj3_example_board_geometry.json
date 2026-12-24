@@ -1,0 +1,395 @@
+{
+  "schema_version": "0.2.0",
+  "project_name": "eprj3-example",
+  "source_file": "PCB1.epcb2",
+  "board": {
+    "supported": true,
+    "shape": "rectangle",
+    "corner_radius_mm": 0.0,
+    "vertex_count": 4,
+    "min_x_mm": 0.0,
+    "max_x_mm": 37.465,
+    "min_y_mm": 0.0,
+    "max_y_mm": 23.876,
+    "width_mm": 37.465,
+    "height_mm": 23.876,
+    "reason": null,
+    "source": "POLY:layer11:BOARD_OUTLINE",
+    "thickness_mm": 1.6,
+    "thickness_estimated": false
+  },
+  "mounting_holes": [],
+  "rejected_hole_candidates": [],
+  "components": [
+    {
+      "id": "af904f310668056e",
+      "designator": "C1",
+      "device_name": "UMK105CG181JV-F",
+      "lcsc_part": "C2176712",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 7.3378,
+      "y_mm": 6.8019,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 6.8382,
+        "max_x": 7.8374,
+        "min_y": 5.9281,
+        "max_y": 7.6757,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "5ccf9b954d8c22d0",
+      "designator": "C2",
+      "device_name": "UMK105CG181JV-F",
+      "lcsc_part": "C2176712",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 11.25,
+      "y_mm": 3.0102,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 10.7504,
+        "max_x": 11.7496,
+        "min_y": 2.1364,
+        "max_y": 3.884,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "28ce0dbf19655c97",
+      "designator": "C3",
+      "device_name": "UMK105CG181JV-F",
+      "lcsc_part": "C2176712",
+      "footprint": "C0402",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 16.2117,
+      "y_mm": 3.0102,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 15.7121,
+        "max_x": 16.7113,
+        "min_y": 2.1364,
+        "max_y": 3.884,
+        "w_x": 0.9992,
+        "w_y": 1.7476
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.5,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "C0402_L1.0-W0.5-H0.5"
+    },
+    {
+      "id": "b87243e1ff41c974",
+      "designator": "L1",
+      "device_name": "SMMS0850-100M",
+      "lcsc_part": "C2977795",
+      "footprint": "IND-SMD_L8.5-W8.0_PCC-M0854M",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 7.3378,
+      "y_mm": 13.2518,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 3.3378,
+        "max_x": 11.3378,
+        "min_y": 8.2519,
+        "max_y": 18.2517,
+        "w_x": 8.0,
+        "w_y": 9.9998
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.8,
+        "source": "category_default:passive (Typical SMD chip resistor/capacitor)",
+        "estimated_needs_confirmation": true
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "IND-SMD_L8.5-W8.0_PCC-M0854M"
+    },
+    {
+      "id": "2951ee6307d3110b",
+      "designator": "L2",
+      "device_name": "SMMS0850-100M",
+      "lcsc_part": "C2977795",
+      "footprint": "IND-SMD_L8.5-W8.0_PCC-M0854M",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 19.2928,
+      "y_mm": 11.8392,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 15.2928,
+        "max_x": 23.2928,
+        "min_y": 6.8393,
+        "max_y": 16.8391,
+        "w_x": 8.0,
+        "w_y": 9.9998
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.8,
+        "source": "category_default:passive (Typical SMD chip resistor/capacitor)",
+        "estimated_needs_confirmation": true
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "IND-SMD_L8.5-W8.0_PCC-M0854M"
+    },
+    {
+      "id": "380bc0c935130ad2",
+      "designator": "L3",
+      "device_name": "SMMS0850-100M",
+      "lcsc_part": "C2977795",
+      "footprint": "IND-SMD_L8.5-W8.0_PCC-M0854M",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 30.5958,
+      "y_mm": 11.0772,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 26.5958,
+        "max_x": 34.5958,
+        "min_y": 6.0773,
+        "max_y": 16.0771,
+        "w_x": 8.0,
+        "w_y": 9.9998
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.8,
+        "source": "category_default:passive (Typical SMD chip resistor/capacitor)",
+        "estimated_needs_confirmation": true
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "IND-SMD_L8.5-W8.0_PCC-M0854M"
+    },
+    {
+      "id": "c38c215abc7bd2be",
+      "designator": "R1",
+      "device_name": "CR0201-FW-4701GLF",
+      "lcsc_part": "C2107912",
+      "footprint": "R0201",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 7.3378,
+      "y_mm": 2.7581,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 6.9472,
+        "max_x": 7.7284,
+        "min_y": 2.1364,
+        "max_y": 3.3798,
+        "w_x": 0.7812,
+        "w_y": 1.2434
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.3,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0201_L0.6-W0.3-H0.3"
+    },
+    {
+      "id": "c42686f7d377f1cc",
+      "designator": "R2",
+      "device_name": "CR0201-FW-4701GLF",
+      "lcsc_part": "C2107912",
+      "footprint": "R0201",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 7.3378,
+      "y_mm": 4.654,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 6.9472,
+        "max_x": 7.7284,
+        "min_y": 4.0323,
+        "max_y": 5.2757,
+        "w_x": 0.7812,
+        "w_y": 1.2434
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.3,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0201_L0.6-W0.3-H0.3"
+    },
+    {
+      "id": "1027f2d2d08df65f",
+      "designator": "R3",
+      "device_name": "CR0201-FW-4701GLF",
+      "lcsc_part": "C2107912",
+      "footprint": "R0201",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 15.4484,
+      "y_mm": 19.7379,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 15.0578,
+        "max_x": 15.839,
+        "min_y": 19.1162,
+        "max_y": 20.3596,
+        "w_x": 0.7812,
+        "w_y": 1.2434
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.3,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0201_L0.6-W0.3-H0.3"
+    },
+    {
+      "id": "afaebda3f1ead7bc",
+      "designator": "R4",
+      "device_name": "CR0201-FW-4701GLF",
+      "lcsc_part": "C2107912",
+      "footprint": "R0201",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 20.192,
+      "y_mm": 19.7379,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 19.8014,
+        "max_x": 20.5826,
+        "min_y": 19.1162,
+        "max_y": 20.3596,
+        "w_x": 0.7812,
+        "w_y": 1.2434
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.3,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0201_L0.6-W0.3-H0.3"
+    },
+    {
+      "id": "22fe37b4a551c097",
+      "designator": "R5",
+      "device_name": "CR0201-FW-4701GLF",
+      "lcsc_part": "C2107912",
+      "footprint": "R0201",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 24.9356,
+      "y_mm": 19.7379,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 24.545,
+        "max_x": 25.3262,
+        "min_y": 19.1162,
+        "max_y": 20.3596,
+        "w_x": 0.7812,
+        "w_y": 1.2434
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.3,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0201_L0.6-W0.3-H0.3"
+    },
+    {
+      "id": "0135d3aac1cad663",
+      "designator": "R6",
+      "device_name": "CR0201-FW-4701GLF",
+      "lcsc_part": "C2107912",
+      "footprint": "R0201",
+      "category": "passive",
+      "header_orientation": null,
+      "side": "top",
+      "x_mm": 29.6792,
+      "y_mm": 19.7379,
+      "rotation_deg": 90.0,
+      "world_bbox_mm": {
+        "min_x": 29.2886,
+        "max_x": 30.0698,
+        "min_y": 19.1162,
+        "max_y": 20.3596,
+        "w_x": 0.7812,
+        "w_y": 1.2434
+      },
+      "facing_edge": null,
+      "facing_detail": null,
+      "height": {
+        "height_mm": 0.3,
+        "source": "parsed_name:3D Model Title",
+        "estimated_needs_confirmation": false
+      },
+      "has_model3d_ref": true,
+      "model3d_title": "R0201_L0.6-W0.3-H0.3"
+    }
+  ],
+  "summary": {
+    "component_count": 12,
+    "mounting_hole_count": 0,
+    "rejected_hole_count": 0,
+    "interface_count": 0,
+    "height_explicit_count": 9,
+    "height_estimated_count": 3,
+    "max_top_height_mm": 0.8,
+    "max_bottom_height_mm": 0.0
+  }
+}

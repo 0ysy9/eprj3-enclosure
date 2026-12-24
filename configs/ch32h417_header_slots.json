@@ -1,0 +1,8 @@
+{
+  "enable_header_top_slots": true,
+  "enable_vents": true,
+  "height_overrides_mm": {
+    "USB1": 3.26,
+    "CN1": 5.0
+  }
+}
