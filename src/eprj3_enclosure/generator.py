@@ -453,7 +453,8 @@ def verify_stl_mesh(
     mesh = trimesh.load(str(stl_path), force="mesh")
     ext = [round(float(v), 4) for v in mesh.extents]
     diffs = [round(abs(ext[i] - expected_xyz[i]), 4) for i in range(3)]
-    vol_cm3 = abs(float(mesh.volume)) / 1000.0
+    vol_mm3 = abs(float(mesh.volume))
+    vol_cm3 = vol_mm3 / 1000.0
     return {
         "file": stl_path.name,
         "triangles": int(len(mesh.faces)),
@@ -464,6 +465,7 @@ def verify_stl_mesh(
         "expected_extents_mm": [round(v, 4) for v in expected_xyz],
         "max_dim_error_mm": max(diffs),
         "dim_check_pass": max(diffs) <= dim_tolerance_mm,
+        "volume_mm3": round(vol_mm3, 2),
         "volume_cm3": round(vol_cm3, 3),
         "estimated_pla_g": round(vol_cm3 * density_g_cm3, 2),
     }
@@ -523,6 +525,18 @@ def generate_enclosure_artifacts(
         render_preview_png(lower_stl, upper_stl, preview_path, title=str(geom.get("project_name", "enclosure")))
         preview_name = preview_path.name
 
+    from .report import compute_printability_check, format_assembly_report_md
+
+    printability_check = compute_printability_check(
+        geom=geom,
+        cfg=cfg,
+        expected_dims=exp,
+        bosses=built["bosses"],
+        cutouts=built["cutouts"],
+        lower_mesh=lower_mesh,
+        upper_mesh=upper_mesh,
+    )
+
     report = {
         "project_name": geom.get("project_name"),
         "verification_mode": "digital_only",
@@ -534,6 +548,7 @@ def generate_enclosure_artifacts(
         "vents_added": built["vents_added"],
         "header_slot_suggestions": built["header_slot_suggestions"],
         "interferences": inter,
+        "printability_check": printability_check,
         "digital_verification_pass": (
             lower_mesh["is_watertight"]
             and upper_mesh["is_watertight"]
@@ -568,8 +583,6 @@ def generate_enclosure_artifacts(
     (out / "assembly_report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-
-    from .report import format_assembly_report_md
 
     (out / "assembly_report.md").write_text(format_assembly_report_md(report), encoding="utf-8")
     return report

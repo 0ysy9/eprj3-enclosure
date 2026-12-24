@@ -1,9 +1,191 @@
-"""Assembly inspection report (Markdown) and 3D preview renderer."""
+"""Assembly inspection report (Markdown), FDM DFM digital check, and 3D preview renderer."""
 
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
+
+from .config import EnclosureConfig
+
+
+def compute_printability_check(
+    geom: dict[str, Any],
+    cfg: EnclosureConfig,
+    expected_dims: dict[str, Any],
+    bosses: list[dict[str, Any]],
+    cutouts: list[dict[str, Any]],
+    lower_mesh: dict[str, Any],
+    upper_mesh: dict[str, Any],
+    nozzle_diameter_mm: float = 0.4,
+    min_wall_recommended_mm: float = 1.2,
+    bridge_warn_mm: float = 10.0,
+    bridge_support_mm: float = 20.0,
+) -> dict[str, Any]:
+    """Compute pure-digital FDM DFM metrics from actual geometry and watertight meshes."""
+    pcb_t = float(geom["board"]["thickness_mm"])
+
+    # 1. Minimum wall thickness check (against 0.4mm nozzle -> >= 1.2mm / 3 perimeters)
+    wall_samples: list[dict[str, Any]] = [
+        {"feature": "outer_side_wall", "thickness_mm": round(float(cfg.wall_thickness_mm), 3)},
+        {"feature": "top_bottom_plate", "thickness_mm": round(float(cfg.top_bottom_thickness_mm), 3)},
+    ]
+    for b in bosses:
+        od = float(b["boss_od_mm"])
+        low_radial = round((od - float(cfg.boss_bottom_hole_d_mm)) / 2.0, 3)
+        up_radial = round((od - float(cfg.boss_top_hole_d_mm)) / 2.0, 3)
+        wall_samples.append({"feature": f"boss_{b['hole_name']}_lower_radial_wall", "thickness_mm": low_radial})
+        wall_samples.append({"feature": f"boss_{b['hole_name']}_upper_radial_wall", "thickness_mm": up_radial})
+
+    min_wall = min(s["thickness_mm"] for s in wall_samples)
+    wall_warnings = [
+        f"特征 `{s['feature']}` 壁厚 {s['thickness_mm']} mm 低于 {min_wall_recommended_mm} mm（0.4 mm 喷嘴建议至少 3 圈壁厚 >= 1.2 mm），建议加厚以防分层或强度不足。"
+        for s in wall_samples
+        if s["thickness_mm"] < min_wall_recommended_mm
+    ]
+
+    min_wall_check = {
+        "recommended_min_wall_mm": min_wall_recommended_mm,
+        "measured_min_wall_mm": round(min_wall, 3),
+        "pass": len(wall_warnings) == 0,
+        "features": wall_samples,
+        "warnings": wall_warnings,
+    }
+
+    # 2. Bridging / overhang risk check for interface cutouts and top counterbores
+    cutout_checks: list[dict[str, Any]] = []
+    bridge_warnings: list[str] = []
+
+    for c in cutouts:
+        ctype = str(c.get("type", ""))
+        des = str(c.get("designator", ""))
+        if ctype.startswith("side_wall_"):
+            span = round(float(c.get("width_mm", 0.0)), 3)
+            z0, z1 = [float(v) for v in c.get("z_range_mm", [pcb_t, pcb_t])]
+            crosses_split = (z0 <= pcb_t + 1e-6) and (z1 >= pcb_t - 1e-6)
+            geom_type = "open_notch_at_split" if crosses_split else "enclosed_window"
+
+            if crosses_split:
+                if span > bridge_support_mm:
+                    risk = "low_if_recommended_orientation"
+                    needs_support = False
+                    advice = (
+                        f"开口 `{des}` 宽 {span} mm（>{bridge_support_mm} mm），因跨分型面形成 U 形开口，"
+                        "按推荐方向打印（下壳底面朝下、上壳倒扣 180°）无需桥接支撑；若改用正放打印则会产生大跨度悬垂，必须加支撑。"
+                    )
+                    bridge_warnings.append(advice)
+                elif span > bridge_warn_mm:
+                    risk = "low_if_recommended_orientation"
+                    needs_support = False
+                    advice = (
+                        f"开口 `{des}` 宽 {span} mm，跨分型面 U 形开口在推荐打印方向下无悬垂桥接；正放打印需开启强冷风扇或局部支撑。"
+                    )
+                else:
+                    risk = "low"
+                    needs_support = False
+                    advice = f"开口 `{des}` 宽 {span} mm，在推荐打印方向下无桥接风险。"
+            else:
+                if span > bridge_support_mm:
+                    risk = "high"
+                    needs_support = True
+                    advice = f"封闭侧窗 `{des}` 桥接跨度 {span} mm 超过 {bridge_support_mm} mm，建议添加局部支撑或将开窗延伸至分型面。"
+                    bridge_warnings.append(advice)
+                elif span > bridge_warn_mm:
+                    risk = "medium"
+                    needs_support = False
+                    advice = f"封闭侧窗 `{des}` 桥接跨度 {span} mm（{bridge_warn_mm}~{bridge_support_mm} mm），建议加强吹风散热或降低桥接速度。"
+                    bridge_warnings.append(advice)
+                else:
+                    risk = "low"
+                    needs_support = False
+                    advice = f"封闭侧窗 `{des}` 桥接跨度 {span} mm，常规 PLA 可直接桥接。"
+
+            cutout_checks.append({
+                "designator": des,
+                "cutout_type": ctype,
+                "geometry_type": geom_type,
+                "span_mm": span,
+                "risk_level": risk,
+                "needs_support_in_recommended_orientation": needs_support,
+                "advice": advice,
+            })
+        elif ctype in ("top_window_rect", "top_header_slot"):
+            sx, sy = [float(v) for v in c.get("size_mm", [0.0, 0.0])]
+            span = round(max(sx, sy), 3)
+            cutout_checks.append({
+                "designator": des,
+                "cutout_type": ctype,
+                "geometry_type": "flat_on_build_plate_when_inverted",
+                "span_mm": span,
+                "risk_level": "low",
+                "needs_support_in_recommended_orientation": False,
+                "advice": f"顶面开窗 `{des}`（{sx}×{sy} mm）在上壳倒扣 180° 打印时直接贴合热床，无桥接/悬垂风险。",
+            })
+
+    cbore_note = None
+    if bosses and cfg.boss_top_cbore_depth_mm > 0 and cfg.boss_top_cbore_d_mm > cfg.boss_top_hole_d_mm:
+        cbore_note = (
+            f"上壳顶面含 {len(bosses)} 处沉头孔（Ø{cfg.boss_top_cbore_d_mm} mm → Ø{cfg.boss_top_hole_d_mm} mm）；"
+            "上壳倒扣打印时沉头台阶存在小跨度悬垂，切片可开启桥梁检测或打印后轻微扩孔修整。"
+        )
+
+    bridging_check = {
+        "bridge_warn_threshold_mm": bridge_warn_mm,
+        "bridge_support_threshold_mm": bridge_support_mm,
+        "cutout_checks": cutout_checks,
+        "counterbore_note": cbore_note,
+        "warnings": bridge_warnings,
+    }
+
+    # 3. Watertight volume, PLA mass upper bound & bounding box check
+    bot_vol_mm3 = float(lower_mesh.get("volume_mm3", lower_mesh["volume_cm3"] * 1000.0))
+    top_vol_mm3 = float(upper_mesh.get("volume_mm3", upper_mesh["volume_cm3"] * 1000.0))
+    total_vol_mm3 = round(bot_vol_mm3 + top_vol_mm3, 2)
+    total_vol_cm3 = round(total_vol_mm3 / 1000.0, 3)
+    density = float(cfg.pla_density_g_per_cm3)
+    solid_mass_g = round(total_vol_cm3 * density, 2)
+
+    max_err = round(max(float(lower_mesh["max_dim_error_mm"]), float(upper_mesh["max_dim_error_mm"])), 4)
+    max_part_dim = max(
+        float(expected_dims["outer_w_mm"]),
+        float(expected_dims["outer_h_mm"]),
+        float(expected_dims["lower_z_mm"]),
+        float(expected_dims["upper_z_mm"]),
+    )
+
+    volume_and_bbox_check = {
+        "bottom_shell_volume_mm3": round(bot_vol_mm3, 2),
+        "top_shell_volume_mm3": round(top_vol_mm3, 2),
+        "total_volume_mm3": total_vol_mm3,
+        "total_volume_cm3": total_vol_cm3,
+        "pla_density_g_per_cm3": density,
+        "solid_mass_upper_bound_g": solid_mass_g,
+        "mass_estimation_assumption": (
+            f"按双壳水密网格总实体体积 ({total_vol_mm3} mm³) × PLA 密度 {density} g/cm³ 计算的 100% 实心体积上限；"
+            "薄壁壳体在 0.4 mm 喷嘴 3 圈壁厚下接近实心，实际切片耗材通常接近该上限（不含裙边/支撑）。"
+        ),
+        "bottom_bbox_mm": lower_mesh["measured_extents_mm"],
+        "top_bbox_mm": upper_mesh["measured_extents_mm"],
+        "assembled_bbox_mm": [
+            expected_dims["outer_w_mm"],
+            expected_dims["outer_h_mm"],
+            expected_dims["assembled_total_z_mm"],
+        ],
+        "max_dim_error_mm": max_err,
+        "bbox_check_pass": bool(lower_mesh["dim_check_pass"] and upper_mesh["dim_check_pass"]),
+        "fits_common_256mm_bed": max_part_dim <= 256.0,
+    }
+
+    return {
+        "verification_mode": "digital_only",
+        "estimation_basis": (
+            f"基于几何模型与水密 STL 网格的纯数字 FDM DFM 估算（默认 {nozzle_diameter_mm} mm 喷嘴、"
+            f"PLA {density} g/cm³），未进行实物 3D 打印。"
+        ),
+        "nozzle_diameter_mm": nozzle_diameter_mm,
+        "min_wall_thickness_check": min_wall_check,
+        "bridging_overhang_check": bridging_check,
+        "volume_and_bbox_check": volume_and_bbox_check,
+    }
 
 
 def render_preview_png(lower_stl: Path, upper_stl: Path, out_png: Path, title: str = "enclosure") -> None:
@@ -55,28 +237,29 @@ def format_assembly_report_md(report: dict[str, Any]) -> str:
     dims = report["expected_dims"]
     meshes = report["meshes"]
     inter = report["interferences"]
-    status = "PASS（数字验证通过）" if report["digital_verification_pass"] else "FAIL（存在异常项）"
+    status = "PASS（纯数字验证通过）" if report["digital_verification_pass"] else "FAIL（存在异常项）"
 
     lines = [
         f"# 装配检查与数字验证报告：{report.get('project_name', 'unknown')}",
         "",
         f"- **验证结论**：{status}",
-        "- **验证方式**：纯数字验证（STL 水密/流形检测 + 外形尺寸核对 + CadQuery B-Rep 3D 布尔干涉检测；未进行 3D 打印实打）",
+        "- **验证方式**：纯数字验证（STL 水密/流形检测 + 外形尺寸核对 + CadQuery B-Rep 3D 布尔干涉检测；未进行实物 3D 打印）",
         f"- **板框形态**：`{dims.get('board_shape')}`（板角圆角 `{dims.get('board_corner_radius_mm')} mm`，外壳外圆角 `{dims.get('outer_corner_radius_mm')} mm`）",
         f"- **整壳外形**：`{dims['outer_w_mm']} × {dims['outer_h_mm']} × {dims['assembled_total_z_mm']} mm`（下壳高 `{dims['lower_z_mm']} mm`，上壳高 `{dims['upper_z_mm']} mm`）",
-        f"- **预估耗材（PLA 1.24 g/cm³）**：`{report['total_estimated_pla_g']} g`",
+        f"- **预估耗材上限（PLA 1.24 g/cm³ 实心体积）**：`{report['total_estimated_pla_g']} g`",
         "",
         "## 1. 网格与尺寸核对",
         "",
-        "| 壳体 | 三角面数 | 水密 (Watertight) | 法向一致 | 实测尺寸 (mm) | 期望尺寸 (mm) | 最大误差 (mm) | 预估耗材 (g) |",
-        "| --- | ---: | :---: | :---: | --- | --- | ---: | ---: |",
+        "| 壳体 | 三角面数 | 水密 (Watertight) | 法向一致 | 实测尺寸 (mm) | 期望尺寸 (mm) | 最大误差 (mm) | 体积 (mm³) | 实心重量上限 (g) |",
+        "| --- | ---: | :---: | :---: | --- | --- | ---: | ---: | ---: |",
     ]
 
     for key, label in (("bottom_shell", "下壳"), ("top_shell", "上壳")):
         m = meshes[key]
+        vol_mm3 = m.get("volume_mm3", round(m["volume_cm3"] * 1000.0, 2))
         lines.append(
             f"| {label} | {m['triangles']} | {m['is_watertight']} | {m['is_winding_consistent']} | "
-            f"{m['measured_extents_mm']} | {m['expected_extents_mm']} | {m['max_dim_error_mm']} | {m['estimated_pla_g']} |"
+            f"{m['measured_extents_mm']} | {m['expected_extents_mm']} | {m['max_dim_error_mm']} | {vol_mm3} | {m['estimated_pla_g']} |"
         )
 
     lines.extend([
@@ -116,7 +299,39 @@ def format_assembly_report_md(report: dict[str, Any]) -> str:
         for sug in report["header_slot_suggestions"]:
             lines.append(f"- {sug['advice']}")
 
-    lines.extend(["", "## 5. 器件高度估算提示（需人工核对）", ""])
+    pc = report.get("printability_check")
+    if pc:
+        wt = pc["min_wall_thickness_check"]
+        bo = pc["bridging_overhang_check"]
+        vb = pc["volume_and_bbox_check"]
+        lines.extend([
+            "",
+            "## 5. FDM 3D 打印可制造性（DFM）数字体检",
+            "",
+            f"> **口径说明**：{pc['estimation_basis']}",
+            "",
+            f"- **最小壁厚检查**（参考 {pc['nozzle_diameter_mm']} mm 喷嘴，建议 ≥ {wt['recommended_min_wall_mm']} mm）："
+            f"实测最小 `{wt['measured_min_wall_mm']} mm` → **{'PASS' if wt['pass'] else 'WARNING'}**",
+        ])
+        for w in wt["warnings"]:
+            lines.append(f"  - 警告：{w}")
+
+        lines.append(
+            f"- **体积与耗材数字估算**：双壳水密总体积 `{vb['total_volume_mm3']} mm³`（`{vb['total_volume_cm3']} cm³`），"
+            f"PLA 实心体积上限 `{vb['solid_mass_upper_bound_g']} g`；边界盒最大误差 `{vb['max_dim_error_mm']} mm`（常规 256 mm 热床可放：`{vb['fits_common_256mm_bed']}`）。"
+        )
+        lines.append(f"  - 估算假设：{vb['mass_estimation_assumption']}")
+
+        if bo["cutout_checks"]:
+            lines.append("- **接口开口桥接 / 悬垂风险评估**：")
+            for item in bo["cutout_checks"]:
+                lines.append(
+                    f"  - `{item['designator']}`（`{item['cutout_type']}`，跨度 `{item['span_mm']} mm`，形态 `{item['geometry_type']}`，风险 `{item['risk_level']}`）：{item['advice']}"
+                )
+        if bo.get("counterbore_note"):
+            lines.append(f"- **沉头孔提示**：{bo['counterbore_note']}")
+
+    lines.extend(["", "## 6. 器件高度估算提示（需人工核对）", ""])
     warnings = report.get("estimated_height_warnings", [])
     if warnings:
         lines.append("以下器件在工程元数据中无明确高度，已按封装类别采用默认值，**强烈建议核对实测高度并在配置中通过 `height_overrides_mm` 覆写**：")
@@ -131,7 +346,7 @@ def format_assembly_report_md(report: dict[str, Any]) -> str:
     advice = report["print_orientation_advice"]
     lines.extend([
         "",
-        "## 6. 打印方向建议（供切片参考）",
+        "## 7. 打印方向建议（供切片参考）",
         "",
         f"- **下壳**：{advice['bottom_shell']}",
         f"- **上壳**：{advice['top_shell']}",
