@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+.pytest_cache/
+fixtures/downloaded/
+out/
+*.stl
+*.step
+*.png
+!docs/assets/*.png
+.DS_Store

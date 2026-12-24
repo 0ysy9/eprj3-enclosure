@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eprj3-enclosure"
+version = "0.1.0"
+description = "Automatic parametric 3D enclosure generator and Keepout write-back tool for JLCEDA Pro (.eprj3/.epro2)"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+cad = [
+    "cadquery>=2.6.0,<2.9.0",
+    "trimesh>=4.0.0",
+    "matplotlib>=3.7.0",
+    "numpy>=1.24.0",
+]
+mcp = [
+    "mcp>=1.0.0",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+all = [
+    "cadquery>=2.6.0,<2.9.0",
+    "trimesh>=4.0.0",
+    "matplotlib>=3.7.0",
+    "numpy>=1.24.0",
+    "mcp>=1.0.0",
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+eprj3-enclosure = "eprj3_enclosure.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
