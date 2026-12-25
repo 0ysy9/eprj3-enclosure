@@ -115,6 +115,27 @@ def build_enclosure(geom: dict[str, Any], cfg: EnclosureConfig) -> dict[str, Any
 
     wall = float(cfg.wall_thickness_mm)
     tb = float(cfg.top_bottom_thickness_mm)
+    dfm_auto_repairs: list[dict[str, Any]] = []
+    if cfg.dfm_auto_thicken_walls:
+        min_w = float(cfg.dfm_min_wall_mm)
+        if wall < min_w:
+            dfm_auto_repairs.append({
+                "strategy": "auto_thicken_wall",
+                "feature": "outer_side_wall",
+                "original_mm": round(wall, 3),
+                "repaired_mm": round(min_w, 3),
+                "reason": f"侧壁厚度 {wall:.2f} mm 低于 FDM 推荐下限 {min_w:.2f} mm，自动加厚至 {min_w:.2f} mm。",
+            })
+            wall = min_w
+        if tb < min_w:
+            dfm_auto_repairs.append({
+                "strategy": "auto_thicken_wall",
+                "feature": "top_bottom_plate",
+                "original_mm": round(tb, 3),
+                "repaired_mm": round(min_w, 3),
+                "reason": f"顶底板厚度 {tb:.2f} mm 低于 FDM 推荐下限 {min_w:.2f} mm，自动加厚至 {min_w:.2f} mm。",
+            })
+            tb = min_w
     xy_clr = float(cfg.xy_clearance_mm)
     bot_clr = max(float(cfg.min_bottom_clearance_mm), max_bot_h + 1.0)
     top_inner_h = max(4.0, effective_top_h + float(cfg.top_component_margin_mm))
@@ -538,29 +559,110 @@ def build_enclosure(geom: dict[str, Any], cfg: EnclosureConfig) -> dict[str, Any
         bb = c.get("world_bbox_mm")
         cx_c, cy_c = norm_xy(float(c["x_mm"]), float(c["y_mm"]))
 
-        # A. Board-edge connector (USB-C, USB, edge connector)
+        # A. Board-edge connector (USB-C, USB, edge connector) or side-actuated board-edge switch
         edge = c.get("facing_edge")
-        if cat in ("usb_c", "usb", "connector") and edge and bb:
+        if (cat in ("usb_c", "usb", "connector") or cat == "button") and edge and bb:
             w_min_x, w_min_y = norm_xy(bb["min_x"], bb["min_y"])
             w_max_x, w_max_y = norm_xy(bb["max_x"], bb["max_y"])
-            cut_z0 = (pcb_t - p_zb) if c["side"] == "top" else (-comp_h - p_zt)
-            cut_z1 = (pcb_t + comp_h + p_zt) if c["side"] == "top" else (0.0 + p_zb)
-            cut_h = cut_z1 - cut_z0
+            z_off = float(c.get("z_offset_mm", 0.0))
+            cut_z0 = (pcb_t + z_off - p_zb) if c["side"] == "top" else (-comp_h - z_off - p_zt)
+            cut_z1 = (pcb_t + z_off + comp_h + p_zt) if c["side"] == "top" else (-z_off + p_zb)
             wall_span = wall + xy_clr + 4.0
 
             if edge in ("left", "right"):
                 slot_w = (w_max_y - w_min_y) + 2.0 * p_xy
                 slot_cy = (w_min_y + w_max_y) / 2.0
                 slot_cx = (-xy_clr - wall / 2.0) if edge == "left" else (bw + xy_clr + wall / 2.0)
-                cutter = _make_rect_prism(slot_cx, slot_cy, wall_span, slot_w, cut_z0, cut_h)
             else:
                 slot_w = (w_max_x - w_min_x) + 2.0 * p_xy
                 slot_cx = (w_min_x + w_max_x) / 2.0
                 slot_cy = (-xy_clr - wall / 2.0) if edge == "bottom" else (bh + xy_clr + wall / 2.0)
+
+            # DFM Auto-Repair 1: Downgrade wide enclosed bridge window to split-line open U-notch
+            crosses_split = (cut_z0 <= z_split + 1e-6) and (cut_z1 >= z_split - 1e-6)
+            downgraded_bridge = False
+            if cfg.dfm_auto_downgrade_bridges and (not crosses_split) and slot_w > float(cfg.dfm_bridge_warn_mm):
+                orig_z = [round(cut_z0, 3), round(cut_z1, 3)]
+                if cut_z0 > z_split:
+                    cut_z0 = z_split - 0.1
+                else:
+                    cut_z1 = z_split + 0.1
+                downgraded_bridge = True
+                dfm_auto_repairs.append({
+                    "strategy": "downgrade_bridge_to_open_notch",
+                    "designator": c["designator"],
+                    "edge": edge,
+                    "span_mm": round(slot_w, 3),
+                    "bridge_warn_threshold_mm": round(float(cfg.dfm_bridge_warn_mm), 3),
+                    "original_z_range_mm": orig_z,
+                    "repaired_z_range_mm": [round(cut_z0, 3), round(cut_z1, 3)],
+                    "reason": (
+                        f"封闭侧窗 `{c['designator']}` 跨度 {slot_w:.2f} mm 超过阈值 {cfg.dfm_bridge_warn_mm:.2f} mm，"
+                        "自动延伸至分型面降级为 U 形开口槽，消除悬垂桥接风险。"
+                    ),
+                })
+
+            cut_h = cut_z1 - cut_z0
+            if edge in ("left", "right"):
+                cutter = _make_rect_prism(slot_cx, slot_cy, wall_span, slot_w, cut_z0, cut_h)
+            else:
                 cutter = _make_rect_prism(slot_cx, slot_cy, slot_w, wall_span, cut_z0, cut_h)
 
             lower = lower.cut(cutter)
             upper = upper.cut(cutter)
+
+            # DFM Auto-Repair 2: Outer-face plug clearance relief around connector ports
+            plug_relief_applied = None
+            relief_margin = float(cfg.dfm_port_plug_relief_mm)
+            relief_depth = min(0.6, max(0.0, round(wall - max(float(cfg.dfm_min_wall_mm), 1.2), 3)))
+            if cat in ("usb_c", "usb", "connector") and relief_margin > 0.0 and relief_depth >= 0.25:
+                rz0 = max(z_bot_outer + 0.35, cut_z0 - relief_margin)
+                rz1 = min(z_top_outer - 0.35, cut_z1 + relief_margin)
+                if rz1 - rz0 > cut_h * 0.5:
+                    if edge in ("left", "right"):
+                        flat_min = -xy_clr - wall + outer_r + 0.2
+                        flat_max = bh + xy_clr + wall - outer_r - 0.2
+                        ry0 = max(flat_min, slot_cy - slot_w / 2.0 - relief_margin)
+                        ry1 = min(flat_max, slot_cy + slot_w / 2.0 + relief_margin)
+                        if ry1 - ry0 > 1.0:
+                            if edge == "left":
+                                rx0 = -xy_clr - wall - 0.5
+                                rx1 = -xy_clr - wall + relief_depth
+                            else:
+                                rx0 = bw + xy_clr + wall - relief_depth
+                                rx1 = bw + xy_clr + wall + 0.5
+                            rcutter = _make_rect_prism((rx0 + rx1) / 2.0, (ry0 + ry1) / 2.0, rx1 - rx0, ry1 - ry0, rz0, rz1 - rz0)
+                            lower = lower.cut(rcutter)
+                            upper = upper.cut(rcutter)
+                            plug_relief_applied = {"margin_mm": round(relief_margin, 3), "depth_mm": round(relief_depth, 3), "remaining_wall_mm": round(wall - relief_depth, 3)}
+                    else:
+                        flat_min = -xy_clr - wall + outer_r + 0.2
+                        flat_max = bw + xy_clr + wall - outer_r - 0.2
+                        rx0 = max(flat_min, slot_cx - slot_w / 2.0 - relief_margin)
+                        rx1 = min(flat_max, slot_cx + slot_w / 2.0 + relief_margin)
+                        if rx1 - rx0 > 1.0:
+                            if edge == "bottom":
+                                ry0 = -xy_clr - wall - 0.5
+                                ry1 = -xy_clr - wall + relief_depth
+                            else:
+                                ry0 = bh + xy_clr + wall - relief_depth
+                                ry1 = bh + xy_clr + wall + 0.5
+                            rcutter = _make_rect_prism((rx0 + rx1) / 2.0, (ry0 + ry1) / 2.0, rx1 - rx0, ry1 - ry0, rz0, rz1 - rz0)
+                            lower = lower.cut(rcutter)
+                            upper = upper.cut(rcutter)
+                            plug_relief_applied = {"margin_mm": round(relief_margin, 3), "depth_mm": round(relief_depth, 3), "remaining_wall_mm": round(wall - relief_depth, 3)}
+                    if plug_relief_applied:
+                        dfm_auto_repairs.append({
+                            "strategy": "port_plug_clearance_relief",
+                            "designator": c["designator"],
+                            "edge": edge,
+                            **plug_relief_applied,
+                            "reason": (
+                                f"在接口 `{c['designator']}` 外壁四周增加 {relief_margin:.2f} mm 扩展、"
+                                f"{relief_depth:.2f} mm 深的阶梯插头避让沉槽（保留壁厚 {wall - relief_depth:.2f} mm），避免注塑插头外壳顶壳。"
+                            ),
+                        })
+
             cutout_report.append({
                 "designator": c["designator"],
                 "category": cat,
@@ -568,6 +670,8 @@ def build_enclosure(geom: dict[str, Any], cfg: EnclosureConfig) -> dict[str, Any
                 "width_mm": round(slot_w, 3),
                 "height_mm": round(cut_h, 3),
                 "z_range_mm": [round(cut_z0, 3), round(cut_z1, 3)],
+                "bridge_downgraded_to_open_notch": downgraded_bridge,
+                "plug_relief": plug_relief_applied,
                 "height_estimated": c["height"]["estimated_needs_confirmation"],
             })
 
@@ -738,10 +842,13 @@ def build_enclosure(geom: dict[str, Any], cfg: EnclosureConfig) -> dict[str, Any
             "assembled_total_z_mm": round(z_top_outer - z_bot_outer, 4),
             "inner_top_clearance_mm": round(top_inner_h, 4),
             "inner_bottom_clearance_mm": round(bot_clr, 4),
+            "effective_wall_thickness_mm": round(wall, 4),
+            "effective_top_bottom_thickness_mm": round(tb, 4),
         },
         "retention": retention_report,
         "bosses": boss_report,
         "cutouts": cutout_report,
+        "dfm_auto_repairs": dfm_auto_repairs,
         "vents_added": vents_added,
         "header_slot_suggestions": header_slot_suggestions,
         "interferences": interferences,
@@ -852,6 +959,9 @@ def generate_enclosure_artifacts(
         lower_mesh=lower_mesh,
         upper_mesh=upper_mesh,
         retention=built["retention"],
+        dfm_auto_repairs=built["dfm_auto_repairs"],
+        min_wall_recommended_mm=float(cfg.dfm_min_wall_mm),
+        bridge_warn_mm=float(cfg.dfm_bridge_warn_mm),
     )
 
     report = {
@@ -863,6 +973,7 @@ def generate_enclosure_artifacts(
         "retention": built["retention"],
         "bosses": built["bosses"],
         "cutouts": built["cutouts"],
+        "dfm_auto_repairs": built["dfm_auto_repairs"],
         "vents_added": built["vents_added"],
         "header_slot_suggestions": built["header_slot_suggestions"],
         "interferences": inter,

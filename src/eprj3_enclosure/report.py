@@ -17,6 +17,7 @@ def compute_printability_check(
     lower_mesh: dict[str, Any],
     upper_mesh: dict[str, Any],
     retention: dict[str, Any] | None = None,
+    dfm_auto_repairs: list[dict[str, Any]] | None = None,
     nozzle_diameter_mm: float = 0.4,
     min_wall_recommended_mm: float = 1.2,
     bridge_warn_mm: float = 10.0,
@@ -24,11 +25,13 @@ def compute_printability_check(
 ) -> dict[str, Any]:
     """Compute pure-digital FDM DFM metrics from actual geometry and watertight meshes."""
     pcb_t = float(geom["board"]["thickness_mm"])
+    eff_wall = float(expected_dims.get("effective_wall_thickness_mm", cfg.wall_thickness_mm))
+    eff_tb = float(expected_dims.get("effective_top_bottom_thickness_mm", cfg.top_bottom_thickness_mm))
 
     # 1. Minimum wall thickness check (against 0.4mm nozzle -> >= 1.2mm / 3 perimeters)
     wall_samples: list[dict[str, Any]] = [
-        {"feature": "outer_side_wall", "thickness_mm": round(float(cfg.wall_thickness_mm), 3)},
-        {"feature": "top_bottom_plate", "thickness_mm": round(float(cfg.top_bottom_thickness_mm), 3)},
+        {"feature": "outer_side_wall", "thickness_mm": round(eff_wall, 3)},
+        {"feature": "top_bottom_plate", "thickness_mm": round(eff_tb, 3)},
     ]
     for b in bosses:
         od = float(b["boss_od_mm"])
@@ -205,6 +208,7 @@ def compute_printability_check(
         "min_wall_thickness_check": min_wall_check,
         "bridging_overhang_check": bridging_check,
         "volume_and_bbox_check": volume_and_bbox_check,
+        "auto_repairs_applied": list(dfm_auto_repairs or []),
     }
 
 
@@ -375,6 +379,11 @@ def format_assembly_report_md(report: dict[str, Any]) -> str:
                 )
         if bo.get("counterbore_note"):
             lines.append(f"- **沉头孔提示**：{bo['counterbore_note']}")
+        repairs = pc.get("auto_repairs_applied") or report.get("dfm_auto_repairs") or []
+        if repairs:
+            lines.append(f"- **已执行的 DFM 自动修复策略（{len(repairs)} 项）**：")
+            for rep_item in repairs:
+                lines.append(f"  - `{rep_item['strategy']}`：{rep_item['reason']}")
 
     lines.extend(["", "## 6. 器件高度估算提示（需人工核对）", ""])
     warnings = report.get("estimated_height_warnings", [])
