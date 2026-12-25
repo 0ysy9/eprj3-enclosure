@@ -8,18 +8,25 @@
 
 ---
 
-## 一、与嘉立创原生 3D 外壳功能（`TPcbShell`）的区别
+## 一、与嘉立创现有 3D 外壳方案的区别（原生 `TPcbShell` 与官方扩展）
 
-嘉立创 EDA 专业版**原生已内置 3D 外壳功能**（磁盘格式包含 `TPcbShell`、`TPcbBoss`、`TPcbShellEntity`，扩展 API 提供 `PCB_ManufactureData.get3DShellFile` 导出 STL/STEP/OBJ 及下单入口）。经对照 `JLCEDA Pro 4.1.140` 官方扩展 API（`lceda-pro doc api --search Shell`），两者定位与能力边界如下：
+嘉立创 EDA 专业版生态已有两类官方外壳能力：
+1. **原生 3D 外壳功能（`TPcbShell`）**：磁盘格式包含 `TPcbShell`、`TPcbBoss`、`TPcbShellEntity`，扩展 API 提供 `PCB_ManufactureData.get3DShellFile` 导出 STL/STEP/OBJ 及下单入口；经核对 `JLCEDA Pro 4.1.140` 官方扩展 API（`lceda-pro doc api --search Shell`），该接口**仅开放导出与下单，无编程创建/修改壳体的 API**。
+2. **官方独立扩展 [`easyeda/eext-pcb-enclosure-generator`](https://github.com/easyeda/eext-pcb-enclosure-generator)**：编辑器内 UI 插件，基于 `Replicad` + `Open CASCADE` 与 `Three.js`，读取当前 PCB/STEP 并借助外部视觉大模型 API 对话生成/调整 3D 外壳并导出 STEP/STL ZIP。
 
-| 维度 | 嘉立创 EDA 原生 3D 外壳（`TPcbShell`） | `eprj3-enclosure`（本工具） |
-| --- | --- | --- |
-| **外壳轮廓与高度设定** | 需人工在编辑器内手动绘制轮廓、指定壳高与开槽 | **自动推导**：纯离线解析 `.eprj3`/`.epro2` 矩形/圆角矩形板框、叠层板厚、安装孔与接口朝向 |
-| **编程 / AI 生态接口** | 扩展 API **仅开放导出与下单**（`get3DShellFile` 等），**无编程创建/修改壳体的 API** | 提供确定性 CLI 与同名 stdio MCP Server（`eprj3-enclosure`），支持 Agent 自动化调用 |
-| **架构解耦与离线复现** | 绑定编辑器会话 | **解析层**（纯 Python 离线）与 **生成层**（CadQuery）仅通过 `board_geometry.json` 解耦通信，无硬编码主机路径 |
-| **器件高度与估算透明性** | 依赖已绑定 3D 模型或人工填写 | 三级来源溯源；缺省高度强制标记 `estimated_needs_confirmation: true` 且支持 `height_overrides_mm` 逐器件覆写 |
-| **装配核验与交互预览** | 编辑器内 3D 预览目测 | 自动输出 **B-Rep 3D 干涉检查**、**FDM DFM 纯数字体检** 与零依赖单文件交互式 3D 网页 **`preview_3d.html`** |
-| **PCB 机械约束回写（ECO）** | 需人工手画禁布区 | 通过官方 `PCB_PrimitiveRegion.create` API 将螺柱/内壁避让区以 **Keepout 禁布区**回写至 `.eprj3` 副本，并支持改版幂等替换与重开核对 |
+`eprj3-enclosure` 与官方扩展是**互补而非替代关系**：
+- **官方扩展 `eext-pcb-enclosure-generator` 强在**：直接读取真实 3D STEP 装配体，实体几何干涉精度更高，且能借助视觉 AI 对话微调卡扣、异形外观等复杂结构。
+- **`eprj3-enclosure` 强在**：走纯确定性工程自动化路线，完全脱离 GUI 与大模型 API Key 依赖，支持离线批处理、MCP 供 Agent 调用、FDM DFM 体检与 PCB Keepout 幂等回写闭环；**明确取舍与边界**是第一版仅支持矩形/圆角矩形板框，且器件高度与 3D 干涉属于**包络盒近似**（而非真实 STEP 曲面求交）。
+
+| 维度 | 嘉立创原生 3D 外壳（`TPcbShell`） | 官方扩展 `eext-pcb-enclosure-generator` | `eprj3-enclosure`（本工具） |
+| --- | --- | --- | --- |
+| **运行形态** | 编辑器内原生图形工具 | 编辑器内交互式 UI 插件 | **独立离线 CLI + 同名 stdio MCP Server** |
+| **生成方式与外部依赖** | 人工手绘轮廓、手动设定壳高与开槽 | 读取 PCB / 真实 STEP 装配体，可借助视觉大模型 API 对话微调卡扣与外形，或面板手动调参 | **纯确定性几何解析 + CadQuery 参数化生成**，零大模型 API Key 依赖、可完全离线批处理 |
+| **适用板形与几何精度** | 支持编辑器内手绘外形 | 吃真实 3D STEP 模型，异形结构与实体干涉更精细 | **v1 仅支持矩形/圆角矩形板**；器件 3D 干涉为**包络盒近似**（快速、确定、零 STEP 依赖） |
+| **编程 / Agent 自动化** | 扩展 API 仅开放导出/下单（`get3DShellFile`），无编程建壳 API | 面向编辑器 UI 交互，未提供独立 CLI / MCP 接口 | 双层解耦（`board_geometry.json`），支持 CI 脚本、批处理与 AI Agent 经 MCP 调用 |
+| **器件高度与估算透明性** | 依赖已绑定 3D 模型或人工填写 | 依赖导出的 STEP 装配体或视觉模型识别 | 离线三层高度溯源；缺省强制标记 `estimated_needs_confirmation: true` 且支持 `height_overrides_mm` 逐器件覆写 |
+| **数字核验与预检** | 编辑器内 3D 预览目测 | 插件内 Three.js 预览与干涉标红 | 自动输出 **B-Rep 3D 包络干涉报告**、**FDM 可制造性（DFM）纯数字体检**与零依赖单文件离线 `preview_3d.html` |
+| **PCB 机械约束回写（ECO）** | 需人工手画禁布区 | 专注外壳导出（STEP/STL ZIP），不向 PCB 回写 Keepout | 通过官方 `PCB_PrimitiveRegion.create` API 将螺柱/内壁避让区以 **Keepout 禁布区**幂等回写至 `.eprj3` 副本并重开核对 |
 
 ---
 
@@ -54,7 +61,7 @@
 | 器件高度估算标记 + 排针顶部开槽提示 | `eprj3-enclosure generate -i fixtures/derived/ch32h417_board_geometry.json -c configs/ch32h417_header_slots.json -o out/c1_slot` | **通过**（估算项全部标记 `estimated_needs_confirmation: true`；`CH32H417` 开槽后总高由 `19.0862 mm` 降至 `15.5862 mm`） |
 | 单文件离线交互式 3D 预览页 `preview_3d.html` | `pytest -v tests/test_preview_3d.py` | **通过**（纯 Canvas 3D + 内嵌 JSON，零外网/CDN、零 `file://` CORS 报错，支持 6 图层开关与 Z 轴爆炸滑杆） |
 | FDM 3D 打印 DFM 纯数字体检 `printability_check` | `pytest -v tests/test_printability.py` | **通过**（实算最小壁厚、开口跨度与桥接风险、水密网格体积与 PLA 实心重量上限；薄壁 `<1.2 mm` 正确报警） |
-| 无外网纯离线复现 | `pytest -v tests/test_writeback_eco.py` | **通过**（移除 `fixtures/downloaded/` 后全部 17 项测试与 3 个核心案例均可纯离线跑通） |
+| 无外网纯离线复现 | `pytest -v tests/test_writeback_eco.py` | **通过**（移除 `fixtures/downloaded/` 后全部 18 项测试与 3 个核心案例均可纯离线跑通） |
 | CLI Keepout 动态改版（ECO）幂等回写 | `eprj3-enclosure writeback ...`（修改配置二次重跑） | **通过**（两轮改版实测：旧 4 个 Keepout ID 全部删除并替换为新 4 个，重开核对 `4/4` 匹配、`staleRemaining: []`、无重复叠加） |
 | 轻量 stdio MCP Server | `pytest -v tests/test_cli_and_mcp.py` + `eprj3-enclosure mcp` 握手 | **通过**（暴露 4 个确定性工具，兼容 `mcp 1.x / 2.x`） |
 
@@ -65,6 +72,7 @@
 - **第一版支持范围**：矩形与圆角矩形板框（`['R', ..., cornerRadius]` 与 `L`+`ARC`）、四角/边缘安装孔、板边接口（USB-C / USB / 连接器）、顶/底面按键与 LED、顶面直插排针（可选顶部开槽）、可选顶面散热孔。
 - **明确不做**：不画原理图/PCB、不做电路 DFM/SPICE 仿真、不做异形多边形外壳、不做全流程硬件平台。
 - **器件高度估算规则**：离线 `.epcb2` 不内嵌 3D 网格且 `3D Model Transform` 不含 Z 高度；工具按“器件明确属性 → 标准化 `3D Model Title`/封装命名（如 `-H0.6`）→ 封装类别默认值”提取，凡走默认值均在报告与 `preview_3d.html` 中醒目标记 **`estimated_needs_confirmation: true`**（红色器件包络），可通过 `height_overrides_mm` 逐器件覆写。
+- **板厚单位双格式兼容（`LAYER_PHYS.thickness`）**：嘉立创官方 `TLayerPhys` Schema 定义 `thickness` 盘值为 `0.1 mm` 单位（`thickness / 10`），而实测部分历史/客户端导出的 `.epcb2`/`.epro2` 仍以 `mil` 写入（如 `FR4=59.449`、`1oz Cu=1.378`）。解析器自动识别两种口径并在 `board_geometry.json` 中记录 `thickness_unit_detected`（`0.1mm_schema` / `mil_legacy` / `default_fallback`），同时支持在配置中通过 `board_thickness_override_mm` 显式覆写。
 - **FDM DFM 体检口径（`printability_check`）**：基于几何模型与水密 STL 网格的纯数字估算（默认 `0.4 mm` 喷嘴，壁厚 `< 1.2 mm` 给出警告；根据开窗跨度与分型面位置评估桥接/悬垂风险；耗材重量按双壳水密总体积 × PLA 密度 `1.24 g/cm³` 计算 **100% 实心体积上限**）。
 
 ---
@@ -92,7 +100,7 @@ pip install -e ".[all]"
 即使完全无法访问 GitHub（不运行 `fetch_fixtures.py`），仅凭仓库内建 MIT 夹具与 `fixtures/derived/` 几何快照即可跑通全部自动化测试与 3 个验收案例：
 
 ```bash
-# 0) 一键运行全部 17 项自动化测试（纯离线）
+# 0) 一键运行全部 18 项自动化测试（纯离线）
 pytest -v
 
 # 案例 1（纯离线）：CH32H417 200MHz 逻辑分析仪（默认闭合 vs 排针开槽对比）
