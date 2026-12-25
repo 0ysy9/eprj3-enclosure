@@ -1,0 +1,13 @@
+{
+  "name": "double_sided_sensor",
+  "content": "MIT regression fixture: 45x30mm R=2mm double-sided SMD board with 4x M2.5 holes, tall bottom sensor, bottom LED, and bottom-side wide edge connector",
+  "format": "folder",
+  "profile": {
+    "pcbs": {
+      "a1b2c3d4e5f61001": {
+        "uuid": "a1b2c3d4e5f61001",
+        "title": "PCB1"
+      }
+    }
+  }
+}

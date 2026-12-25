@@ -1,0 +1,13 @@
+{
+  "name": "battery_electrolytic_board",
+  "content": "MIT regression fixture: 70x45mm rectangular PCB with tall vertical electrolytic cap, CR2032 battery holder, right-edge USB-C, and 4x M3 holes",
+  "format": "folder",
+  "profile": {
+    "pcbs": {
+      "a1b2c3d4e5f61002": {
+        "uuid": "a1b2c3d4e5f61002",
+        "title": "PCB1"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "side_slide_switch_board",
+  "content": "MIT regression fixture: 50x30mm holeless rectangular PCB with left-edge USB-C, right-edge side-actuated slide switch, and top LED",
+  "format": "folder",
+  "profile": {
+    "pcbs": {
+      "a1b2c3d4e5f61003": {
+        "uuid": "a1b2c3d4e5f61003",
+        "title": "PCB1"
+      }
+    }
+  }
+}

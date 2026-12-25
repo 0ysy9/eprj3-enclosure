@@ -28,6 +28,8 @@ ESTIMATED_HEIGHT_DEFAULTS_MM: dict[str, tuple[float, str]] = {
     "led": (0.80, "Typical SMD LED"),
     "header": (8.50, "Typical 2.54mm vertical pin header"),
     "connector": (5.00, "Typical board-edge connector"),
+    "battery_holder": (4.80, "Typical CR2032 SMD/TH coin-cell battery holder"),
+    "electrolytic_cap": (10.50, "Typical radial/SMD aluminum electrolytic capacitor"),
     "ic": (1.80, "Typical SMD IC"),
     "passive": (0.80, "Typical SMD chip resistor/capacitor"),
     "mounting_hole": (0.00, "Mechanical mounting hole"),
@@ -399,11 +401,15 @@ def classify_component(designator: str, attrs: dict[str, Any], fp_title: str, fp
     if is_ic_pkg and re.match(r"^(U|IC)\d+", des):
         return "ic"
 
+    if any(k in primary_text for k in ["cr2032", "cr1220", "18650", "battery", "batt", "电池座", "电池盒", "coin cell"]) or re.match(r"^(BT|BAT)\d+", des):
+        return "battery_holder"
+    if any(k in primary_text for k in ["cap-th", "cp-th", "cap-smd_bd", "电解电容", "electrolytic", "alum cap"]):
+        return "electrolytic_cap"
     if "type-c" in primary_text or "usb-c" in primary_text or "usb_c" in primary_text:
         return "usb_c"
     if "usb" in primary_text and any(k in primary_text for k in ["conn", "母", "receptacle", "micro", "mini", "接口"]):
         return "usb"
-    if any(k in primary_text for k in ["轻触开关", "tact", "switch", "button", "按键"]) or re.match(r"^(SW|KEY|BTN|K)\d+", des):
+    if any(k in primary_text for k in ["轻触开关", "拨动开关", "slide switch", "tact", "switch", "button", "按键", "ss-12", "sk-12"]) or re.match(r"^(SW|KEY|BTN|K)\d+", des):
         return "button"
     if "led" in primary_text or "发光二极管" in primary_text or re.match(r"^LED\d*", des):
         return "led"
@@ -416,6 +422,24 @@ def classify_component(designator: str, attrs: dict[str, Any], fp_title: str, fp
     if re.match(r"^(J|P|CN|CON|USB)\d+", des):
         return "connector"
     return "unknown"
+
+
+def is_side_mount_switch(attrs: dict[str, Any], fp_title: str) -> bool:
+    """Detect side-actuated board-edge slide/tactile switches that need a sidewall slot."""
+    text = " ".join(
+        str(x or "")
+        for x in [
+            fp_title,
+            attrs.get("LCSC Part Name"),
+            attrs.get("Mounting Type"),
+            attrs.get("3D Model Title"),
+            attrs.get("Switch Type"),
+        ]
+    ).lower()
+    return any(
+        k in text
+        for k in ("side", "侧按", "侧推", "拨动开关", "slide switch", "ss-12", "sk-12", "right-angle", "right angle", "卧贴")
+    )
 
 
 def infer_header_orientation(attrs: dict[str, Any], fp_title: str) -> str:
@@ -735,7 +759,11 @@ def parse_project(input_path: str | Path) -> dict[str, Any]:
 
         facing_edge = None
         facing_detail = None
-        if category in ("usb_c", "usb", "connector") and world_bbox and board_info.get("supported"):
+        needs_side_edge = (
+            category in ("usb_c", "usb", "connector")
+            or (category == "button" and is_side_mount_switch(dev_meta_attrs, fp_title))
+        )
+        if needs_side_edge and world_bbox and board_info.get("supported"):
             edge_dists = {
                 "left": abs(world_bbox["min_x"] - bx0),
                 "right": abs(bx1 - world_bbox["max_x"]),
