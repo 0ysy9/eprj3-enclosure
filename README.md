@@ -25,7 +25,8 @@
 | **适用板形与几何精度** | 支持编辑器内手绘外形 | 吃真实 3D STEP 模型，异形结构与实体干涉更精细 | **v1 仅支持矩形/圆角矩形板**；器件 3D 干涉为**包络盒近似**（快速、确定、零 STEP 依赖） |
 | **编程 / Agent 自动化** | 扩展 API 仅开放导出/下单（`get3DShellFile`），无编程建壳 API | 面向编辑器 UI 交互，未提供独立 CLI / MCP 接口 | 双层解耦（`board_geometry.json`），支持 CI 脚本、批处理与 AI Agent 经 MCP 调用 |
 | **器件高度与估算透明性** | 依赖已绑定 3D 模型或人工填写 | 依赖导出的 STEP 装配体或视觉模型识别 | 离线三层高度溯源；缺省强制标记 `estimated_needs_confirmation: true` 且支持 `height_overrides_mm` 逐器件覆写 |
-| **数字核验与预检** | 编辑器内 3D 预览目测 | 插件内 Three.js 预览与干涉标红 | 自动输出 **B-Rep 3D 包络干涉报告**、**FDM 可制造性（DFM）纯数字体检**与零依赖单文件离线 `preview_3d.html` |
+| **数字核验与预检** | 编辑器内 3D 预览目测 | 插件内 Three.js 预览与干涉标红 | 自动输出 **B-Rep 3D 包络干涉报告**、**FDM DFM 体检与自动修复**（桥接降级为 U 形槽、插头避让沉槽、薄壁加厚）及零依赖离线 `preview_3d.html` |
+| **无孔板固定与紧固件预设** | 人工手画卡扣或螺柱 | 支持对话微调卡扣 | 有孔板内置 `M2`/`M2.5`/`M3` 沉头与热熔螺母预设；无孔板自动启用 **板边限位台阶 + 上盖压筋 + 避让接口的外周卡扣（`snap_ledge`）** |
 | **PCB 机械约束回写（ECO）** | 需人工手画禁布区 | 专注外壳导出（STEP/STL ZIP），不向 PCB 回写 Keepout | 通过官方 `PCB_PrimitiveRegion.create` API 将螺柱/内壁避让区以 **Keepout 禁布区**幂等回写至 `.eprj3` 副本并重开核对 |
 
 ---
@@ -55,13 +56,15 @@
 
 | 功能 | 验证命令 | 实测状态（纯数字验证） |
 | --- | --- | --- |
-| 离线解析 `.eprj3`/`.epro2`（矩形与圆角矩形） | `pytest -v tests/test_parser.py` | **通过**（准确提取板框、圆角半径、叠层厚度双单位兼容、安装孔与接口朝向，过滤非安装孔器件下方镀铜孔） |
+| 离线解析 `.eprj3`/`.epro2`（矩形与圆角矩形） | `pytest -v tests/test_parser.py` | **通过**（准确提取板框、圆角半径、叠层厚度双单位兼容、安装孔、电池座/电解电容/板边拨动开关与接口朝向，过滤非安装孔器件下方镀铜孔） |
 | 非矩形板框明确拒绝报错 | `eprj3-enclosure run -i fixtures/non_rect_lshape -o out/case3` | **通过**（退出码 `2`，输出结构化 `UnsupportedBoardError`，拒绝硬做异形壳） |
 | 参数化上下壳 + B-Rep 3D 包络干涉检查 | `pytest -v tests/test_generator.py` | **通过**（双壳水密 `True`、法向一致 `True`、外形误差 `0.0000 mm`、B-Rep 干涉 `0.0 mm³`，报告显式列出已检查与跳过器件数） |
+| 无安装孔固定结构与紧固件预设 | `pytest -v tests/test_retention_and_presets.py` | **通过**（无孔板如 `CH32H417` 自动启用 `snap_ledge`：4 角限位台阶 + 智能避障压筋 + 避开接口墙的外周卡扣；有孔板验证 6 组 `M2`/`M2.5`/`M3` 沉头与热熔螺母预设，干涉全 `0.0 mm³`） |
 | 器件高度估算标记 + 排针顶部开槽提示 | `eprj3-enclosure generate -i fixtures/derived/ch32h417_board_geometry.json -c configs/ch32h417_header_slots.json -o out/c1_slot` | **通过**（估算项全部标记 `estimated_needs_confirmation: true`；`CH32H417` 开槽后总高由 `19.0862 mm` 降至 `15.5862 mm`） |
 | 单文件离线交互式 3D 预览页 `preview_3d.html` | `pytest -v tests/test_preview_3d.py` | **通过**（纯 Canvas 3D + 内嵌 JSON，零外网/CDN、零 `file://` CORS 报错，支持 6 图层开关与 Z 轴爆炸滑杆） |
-| FDM 3D 打印 DFM 纯数字体检 `printability_check` | `pytest -v tests/test_printability.py` | **通过**（实算最小壁厚、侧壁/顶底矩形与圆形开窗桥接风险、水密体积与动态密度耗材上限；薄壁 `<1.2 mm` 正确报警） |
-| 无外网纯离线复现 | `pytest -v tests/test_writeback_eco.py` | **通过**（移除 `fixtures/downloaded/` 后全部 19 项测试与 3 个核心案例均可纯离线跑通） |
+| FDM 3D 打印 DFM 体检与自动修复 | `pytest -v tests/test_printability.py tests/test_dfm_autorepair.py` | **通过**（实算最小壁厚、矩形/圆形开窗桥接风险、水密体积与动态密度耗材上限；大跨度封闭侧窗自动降级为分型面 U 形开口槽、外壁插头避让沉槽、可选薄壁自动加厚） |
+| 多形态开发板回归基准与离线 CI | `pytest -v tests/test_regression_boards.py` + `.github/workflows/ci.yml` | **通过**（覆盖双面贴片传感器板、立式电解电容/CR2032 电池座板、板边侧推拨动开关无孔板 3 套 MIT 回归基准，GitHub Actions 纯离线自动验证） |
+| 无外网纯离线复现 | `pytest -v` | **通过**（移除 `fixtures/downloaded/` 后全部 31 项测试与 3 个核心案例均可纯离线跑通） |
 | Keepout 幂等逻辑单元测试（Mock CLI） | `pytest -v tests/test_writeback_eco.py` | **通过**（`monkeypatch` 模拟两轮 ECO 改版，验证清单 `staleIds` 替换逻辑与零重复叠加） |
 | CLI Keepout 动态改版（本地实机 `lceda-pro` 验证） | `eprj3-enclosure writeback ...`（见案例 2 两轮 ECO 命令） | **通过**（本地实机 `JLCEDA Pro 4.1.140` 两轮回写实测：旧 4 个 ID 全部替换为新 4 个、`staleRemaining: []`、残余会话 `0`；脱敏实测 JSON 见 [eco_writeback_roundtrip_sample.json](docs/examples/eco_writeback_roundtrip_sample.json)） |
 | 轻量 stdio MCP Server | `pytest -v tests/test_cli_and_mcp.py` + `eprj3-enclosure mcp` 握手 | **通过**（暴露 4 个确定性工具，兼容 `mcp 1.x / 2.x`） |
@@ -70,11 +73,11 @@
 
 ## 四、范围界定与透明说明
 
-- **第一版支持范围**：矩形与圆角矩形板框（`['R', ..., cornerRadius]` 与 `L`+`ARC`）、四角/边缘安装孔、板边接口（USB-C / USB / 连接器）、顶/底面按键与 LED、顶面直插排针（可选顶部开槽）、可选顶面散热孔。
+- **第一版支持范围**：矩形与圆角矩形板框（`['R', ..., cornerRadius]` 与 `L`+`ARC`）、有孔板 6 组紧固件预设（`M2`/`M2.5`/`M3` 沉头与 `M2_heatset`/`M2.5_heatset`/`M3_heatset` 热熔螺母）、无孔板自动卡扣+限位台阶+压筋固定（`snap_ledge`）、板边接口（USB-C / USB / 连接器 / 侧推拨动开关）、顶/底面按键与 LED、电池座与立式电解电容、顶面直插排针（可选顶部开槽）、可选顶面散热孔。
 - **明确不做**：不画原理图/PCB、不做电路 DFM/SPICE 仿真、不做异形多边形外壳、不做全流程硬件平台。
-- **器件高度估算规则**：离线 `.epcb2` 不内嵌 3D 网格且 `3D Model Transform` 不含 Z 高度；工具按“器件明确属性 → 标准化 `3D Model Title`/封装命名（如 `-H0.6`）→ 封装类别默认值”提取，凡走默认值均在报告与 `preview_3d.html` 中醒目标记 **`estimated_needs_confirmation: true`**（红色器件包络），可通过 `height_overrides_mm` 逐器件覆写。
+- **器件高度估算规则**：离线 `.epcb2` 不内嵌 3D 网格且 `3D Model Transform` 不含 Z 高度；工具按“器件明确属性 → 标准化 `3D Model Title`/封装命名（如 `-H0.6`、`-H11.5`）→ 封装类别默认值”提取，凡走默认值均在报告与 `preview_3d.html` 中醒目标记 **`estimated_needs_confirmation: true`**（红色器件包络），可通过 `height_overrides_mm` 逐器件覆写。
 - **板厚单位双格式兼容（`LAYER_PHYS.thickness`）**：嘉立创官方 `TLayerPhys` Schema 定义 `thickness` 盘值为 `0.1 mm` 单位（`thickness / 10`），而实测部分历史/客户端导出的 `.epcb2`/`.epro2` 仍以 `mil` 写入（如 `FR4=59.449`、`1oz Cu=1.378`）。解析器自动识别两种口径并在 `board_geometry.json` 中记录 `thickness_unit_detected`（`0.1mm_schema` / `mil_legacy` / `default_fallback`），同时支持在配置中通过 `board_thickness_override_mm` 显式覆写。
-- **FDM DFM 体检口径（`printability_check`）**：基于几何模型与水密 STL 网格的纯数字估算（默认 `0.4 mm` 喷嘴，壁厚 `< 1.2 mm` 给出警告；根据开窗跨度与分型面位置评估桥接/悬垂风险；耗材重量按双壳水密总体积 × PLA 密度 `1.24 g/cm³` 计算 **100% 实心体积上限**）。
+- **FDM DFM 体检与自动修复（`printability_check` & `dfm_auto_repairs`）**：基于几何模型与水密 STL 网格的纯数字估算（默认 `0.4 mm` 喷嘴，壁厚 `< 1.2 mm` 报警，可配置 `dfm_auto_thicken_walls=true` 自动加厚至下限；超过 `dfm_bridge_warn_mm` 的封闭侧窗自动延伸至分型面降级为 U 形开口槽；连接器外壁默认增加阶梯插头避让沉槽 `dfm_port_plug_relief_mm` 且保证剩余壁厚 `>= 1.2 mm`；耗材重量按双壳水密总体积 × PLA 密度计算 **100% 实心体积上限**）。
 
 ---
 
@@ -101,7 +104,7 @@ pip install -e ".[all]"
 即使完全无法访问 GitHub（不运行 `fetch_fixtures.py`），仅凭仓库内建 MIT 夹具与 `fixtures/derived/` 几何快照即可跑通全部自动化测试与 3 个验收案例：
 
 ```bash
-# 0) 一键运行全部 19 项自动化测试（纯离线）
+# 0) 一键运行全部 31 项自动化测试（含 3 套多形态板回归基准，纯离线）
 pytest -v
 
 # 案例 1（纯离线）：CH32H417 200MHz 逻辑分析仪（默认闭合 vs 排针开槽对比）
@@ -136,7 +139,7 @@ eprj3-enclosure run -i fixtures/downloaded/ch32h417/ch32h417_logic_analyzer.epro
 eprj3-enclosure generate -i out/case1_full_closed/board_geometry.json -c configs/ch32h417_header_slots.json -o out/case1_full_slotted
 ```
 
-- **预期结果**：解析 `33.3756 × 33.3756 mm`（板厚 `1.5862 mm`）、90 器件（80 明确 / 10 估算），过滤 1 个非安装孔器件（`U1`）下方镀铜孔；闭合模式整壳高 `19.0862 mm`，启用排针开槽降至 `15.5862 mm`（`total_volume_mm3 = 8511.63`，实心 PLA 上限 `10.55 g`）；`printability_check` 精确标注 `CN1`（`27.81 mm`）与 `USB1`（`11.58 mm`）跨分型面 U 形开口在倒扣打印时无需桥接支撑；全 90 器件 B-Rep 干涉 `0.0 mm³`。
+- **预期结果**：解析 `33.3756 × 33.3756 mm`（板厚 `1.5862 mm`）、90 器件（80 明确 / 10 估算），过滤 1 个非安装孔器件（`U1`）下方镀铜孔；因属无孔板，自动启用 `snap_ledge` 固定模式（4 角下壳限位台阶 + `left_edge`/`bottom_edge` 智能避障压筋 + 左右无接口墙外周卡扣），并为 `CN1`、`USB1` 添加外壁插头避让沉槽；闭合模式整壳高 `19.0862 mm`（`10040.31 mm³` / `12.45 g`），启用排针开槽降至 `15.5862 mm`（`8751.63 mm³` / `10.85 g`）；`printability_check` 精确标注 `CN1`（`27.81 mm`）与 `USB1`（`11.58 mm`）跨分型面 U 形开口在倒扣打印时无需桥接支撑；全 90 器件 B-Rep 干涉 `0.0 mm³`。
 
 #### 案例 2（完整）：嘉立创官方 `.eprj3` 示例 + 动态改版（ECO）幂等 Keepout 回写
 - **来源与授权**：[easyeda/easyeda-eprj3-format](https://github.com/easyeda/easyeda-eprj3-format)（官方文档示例，原仓库未附独立协议，故仅按需校验拉取）
@@ -160,7 +163,7 @@ eprj3-enclosure writeback \
   -c out/eco_r2.json
 ```
 
-- **预期结果**：生成下壳 `[42.465, 28.876, 6.6] mm`、上壳 `[42.465, 28.876, 6.0] mm`，`digital_verification_pass: true`；第 1 轮 `writeback` 写入 4 个 Keepout 并重开核对 `4/4` 匹配；第 2 轮 ECO 重跑回报 `deletedStaleCount: 4`、`createdCount: 4`、`totalRegionsAfterReopen: 4`、`staleRemaining: []`、`roundtrip_pass: true`（旧 Keepout 干净替换，零重复叠加；完整脱敏实机输出见 [docs/examples/eco_writeback_roundtrip_sample.json](docs/examples/eco_writeback_roundtrip_sample.json)）。
+- **预期结果**：无孔板自动启用 `snap_ledge`（4 角限位台阶 + 4 角压筋 + 左右卡扣），生成下壳 `[42.465, 28.876, 6.6] mm`、上壳 `[45.665, 28.876, 9.2] mm`（含外侧卡扣臂，装配总高 `12.6 mm`，总体积 `7522.91 mm³` / `9.33 g`），`digital_verification_pass: true`；第 1 轮 `writeback` 写入 4 个 Keepout 并重开核对 `4/4` 匹配；第 2 轮 ECO 重跑回报 `deletedStaleCount: 4`、`createdCount: 4`、`totalRegionsAfterReopen: 4`、`staleRemaining: []`、`roundtrip_pass: true`（旧 Keepout 干净替换，零重复叠加；完整脱敏实机输出见 [docs/examples/eco_writeback_roundtrip_sample.json](docs/examples/eco_writeback_roundtrip_sample.json)）。
 
 #### 案例 3：非矩形板框报错处理（L 型板）
 - **来源与授权**：自建 MIT 夹具 `fixtures/non_rect_lshape/`（6 顶点 L 型板，面积比 `0.75`）
@@ -201,5 +204,5 @@ eprj3-enclosure writeback \
 
 ## 八、授权声明
 
-- 本仓库原创代码与自建夹具（`fixtures/non_rect_lshape/`、`fixtures/rounded_rect_m3/`）采用 [MIT License](LICENSE)。
+- 本仓库原创代码与自建夹具（`fixtures/non_rect_lshape/`、`fixtures/rounded_rect_m3/`、`fixtures/regression/`）采用 [MIT License](LICENSE)。
 - 外部开源样本归原作者所有，未随仓库打包分发：`CH32H417_Logic_Analyzer_Mini`（作者 `Calvariaa` / 立创原工程 `q2h2`，GPL-3.0）；`easyeda-eprj3-format` 官方示例（EasyEDA 官方文档仓库）。

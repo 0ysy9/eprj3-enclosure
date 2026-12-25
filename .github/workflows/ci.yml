@@ -1,0 +1,47 @@
+name: Offline CI & Regression Benchmarks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  offline-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install OpenGL runtime libs for Open CASCADE (CadQuery)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libxrender1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install package with CAD, MCP, and test extras
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[all]"
+
+      - name: Run full offline pytest suite (including multi-board regressions)
+        run: pytest -v
+
+      - name: Offline CLI smoke checks (Cases 1, 2, 3)
+        run: |
+          eprj3-enclosure generate -i fixtures/derived/ch32h417_board_geometry.json -o out_ci/c1_closed
+          eprj3-enclosure generate -i fixtures/derived/ch32h417_board_geometry.json -c configs/ch32h417_header_slots.json -o out_ci/c1_slotted
+          eprj3-enclosure run -i fixtures/rounded_rect_m3 -o out_ci/c2_rounded
+          test -f out_ci/c1_closed/preview_3d.html
+          test -f out_ci/c1_slotted/bottom_shell.stl
+          test -f out_ci/c2_rounded/assembly_report.md
+          set +e
+          eprj3-enclosure run -i fixtures/non_rect_lshape -o out_ci/c3_non_rect
+          rc=$?
+          set -e
+          test "$rc" -eq 2
