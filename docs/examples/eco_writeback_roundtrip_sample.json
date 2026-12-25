@@ -1,0 +1,109 @@
+{
+  "description": "Sanitized real 2-round ECO idempotent Keepout write-back verification output recorded against JLCEDA Pro 4.1.140 headless CLI (half_offline mode) on official eprj3-example copy.",
+  "tool": "eprj3-enclosure",
+  "cli_client_version": "JLCEDA Pro 4.1.140",
+  "target_fixture": "easyeda/easyeda-eprj3-format (eprj3-example)",
+  "round_1_initial": {
+    "config": {
+      "wall_keepout_inset_mm": 1.2
+    },
+    "copy_dir": "out/case2_eco_copy",
+    "manifest_file": ".eprj3-enclosure-keepouts.json",
+    "write_phase": {
+      "pcbName": "PCB1",
+      "deletedStaleCount": 0,
+      "beforeRegionCount": 0,
+      "createdCount": 4,
+      "created": [
+        {
+          "id": "f3da2174e486f198",
+          "label": "ENC_WALL_KO_TOP",
+          "layer": 1,
+          "ruleType": [2]
+        },
+        {
+          "id": "4737f3e8289e5730",
+          "label": "ENC_WALL_KO_BOTTOM",
+          "layer": 1,
+          "ruleType": [2]
+        },
+        {
+          "id": "cf5a940d8b447b78",
+          "label": "ENC_WALL_KO_LEFT",
+          "layer": 1,
+          "ruleType": [2]
+        },
+        {
+          "id": "673b00cf3bb8b035",
+          "label": "ENC_WALL_KO_RIGHT",
+          "layer": 1,
+          "ruleType": [2]
+        }
+      ],
+      "saved": true
+    },
+    "reopen_verify_phase": {
+      "pcbName": "PCB1",
+      "totalRegionsAfterReopen": 4,
+      "expectedCount": 4,
+      "matchedCount": 4,
+      "mismatches": [],
+      "staleRemaining": []
+    },
+    "roundtrip_pass": true
+  },
+  "round_2_eco_update": {
+    "config": {
+      "wall_keepout_inset_mm": 2.0
+    },
+    "copy_dir": "out/case2_eco_copy",
+    "manifest_file": ".eprj3-enclosure-keepouts.json",
+    "write_phase": {
+      "pcbName": "PCB1",
+      "deletedStaleCount": 4,
+      "beforeRegionCount": 0,
+      "createdCount": 4,
+      "created": [
+        {
+          "id": "dfc904939d106a58",
+          "label": "ENC_WALL_KO_TOP",
+          "layer": 1,
+          "ruleType": [2]
+        },
+        {
+          "id": "ca43741eedffb342",
+          "label": "ENC_WALL_KO_BOTTOM",
+          "layer": 1,
+          "ruleType": [2]
+        },
+        {
+          "id": "f0d7d52e8a9c1d3f",
+          "label": "ENC_WALL_KO_LEFT",
+          "layer": 1,
+          "ruleType": [2]
+        },
+        {
+          "id": "110bbfa1fea3990b",
+          "label": "ENC_WALL_KO_RIGHT",
+          "layer": 1,
+          "ruleType": [2]
+        }
+      ],
+      "saved": true
+    },
+    "reopen_verify_phase": {
+      "pcbName": "PCB1",
+      "totalRegionsAfterReopen": 4,
+      "expectedCount": 4,
+      "matchedCount": 4,
+      "mismatches": [],
+      "staleRemaining": []
+    },
+    "roundtrip_pass": true
+  },
+  "eco_assertions": {
+    "stale_ids_fully_replaced": true,
+    "zero_duplicate_stacking": true,
+    "alive_cli_sessions_after_run": 0
+  }
+}

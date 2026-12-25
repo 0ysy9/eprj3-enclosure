@@ -55,14 +55,15 @@
 
 | 功能 | 验证命令 | 实测状态（纯数字验证） |
 | --- | --- | --- |
-| 离线解析 `.eprj3`/`.epro2`（矩形与圆角矩形） | `pytest -v tests/test_parser.py` | **通过**（准确提取板框、圆角半径、叠层厚度、安装孔与接口朝向，过滤 IC 下方镀铜散热孔） |
+| 离线解析 `.eprj3`/`.epro2`（矩形与圆角矩形） | `pytest -v tests/test_parser.py` | **通过**（准确提取板框、圆角半径、叠层厚度双单位兼容、安装孔与接口朝向，过滤非安装孔器件下方镀铜孔） |
 | 非矩形板框明确拒绝报错 | `eprj3-enclosure run -i fixtures/non_rect_lshape -o out/case3` | **通过**（退出码 `2`，输出结构化 `UnsupportedBoardError`，拒绝硬做异形壳） |
-| 参数化上下壳 + B-Rep 3D 干涉检查 | `pytest -v tests/test_generator.py` | **通过**（双壳水密 `True`、法向一致 `True`、外形误差 `0.0000 mm`、B-Rep 干涉 `0.0 mm³`） |
+| 参数化上下壳 + B-Rep 3D 包络干涉检查 | `pytest -v tests/test_generator.py` | **通过**（双壳水密 `True`、法向一致 `True`、外形误差 `0.0000 mm`、B-Rep 干涉 `0.0 mm³`，报告显式列出已检查与跳过器件数） |
 | 器件高度估算标记 + 排针顶部开槽提示 | `eprj3-enclosure generate -i fixtures/derived/ch32h417_board_geometry.json -c configs/ch32h417_header_slots.json -o out/c1_slot` | **通过**（估算项全部标记 `estimated_needs_confirmation: true`；`CH32H417` 开槽后总高由 `19.0862 mm` 降至 `15.5862 mm`） |
 | 单文件离线交互式 3D 预览页 `preview_3d.html` | `pytest -v tests/test_preview_3d.py` | **通过**（纯 Canvas 3D + 内嵌 JSON，零外网/CDN、零 `file://` CORS 报错，支持 6 图层开关与 Z 轴爆炸滑杆） |
-| FDM 3D 打印 DFM 纯数字体检 `printability_check` | `pytest -v tests/test_printability.py` | **通过**（实算最小壁厚、开口跨度与桥接风险、水密网格体积与 PLA 实心重量上限；薄壁 `<1.2 mm` 正确报警） |
-| 无外网纯离线复现 | `pytest -v tests/test_writeback_eco.py` | **通过**（移除 `fixtures/downloaded/` 后全部 18 项测试与 3 个核心案例均可纯离线跑通） |
-| CLI Keepout 动态改版（ECO）幂等回写 | `eprj3-enclosure writeback ...`（修改配置二次重跑） | **通过**（两轮改版实测：旧 4 个 Keepout ID 全部删除并替换为新 4 个，重开核对 `4/4` 匹配、`staleRemaining: []`、无重复叠加） |
+| FDM 3D 打印 DFM 纯数字体检 `printability_check` | `pytest -v tests/test_printability.py` | **通过**（实算最小壁厚、侧壁/顶底矩形与圆形开窗桥接风险、水密体积与动态密度耗材上限；薄壁 `<1.2 mm` 正确报警） |
+| 无外网纯离线复现 | `pytest -v tests/test_writeback_eco.py` | **通过**（移除 `fixtures/downloaded/` 后全部 19 项测试与 3 个核心案例均可纯离线跑通） |
+| Keepout 幂等逻辑单元测试（Mock CLI） | `pytest -v tests/test_writeback_eco.py` | **通过**（`monkeypatch` 模拟两轮 ECO 改版，验证清单 `staleIds` 替换逻辑与零重复叠加） |
+| CLI Keepout 动态改版（本地实机 `lceda-pro` 验证） | `eprj3-enclosure writeback ...`（见案例 2 两轮 ECO 命令） | **通过**（本地实机 `JLCEDA Pro 4.1.140` 两轮回写实测：旧 4 个 ID 全部替换为新 4 个、`staleRemaining: []`、残余会话 `0`；脱敏实测 JSON 见 [eco_writeback_roundtrip_sample.json](docs/examples/eco_writeback_roundtrip_sample.json)） |
 | 轻量 stdio MCP Server | `pytest -v tests/test_cli_and_mcp.py` + `eprj3-enclosure mcp` 握手 | **通过**（暴露 4 个确定性工具，兼容 `mcp 1.x / 2.x`） |
 
 ---
@@ -100,7 +101,7 @@ pip install -e ".[all]"
 即使完全无法访问 GitHub（不运行 `fetch_fixtures.py`），仅凭仓库内建 MIT 夹具与 `fixtures/derived/` 几何快照即可跑通全部自动化测试与 3 个验收案例：
 
 ```bash
-# 0) 一键运行全部 18 项自动化测试（纯离线）
+# 0) 一键运行全部 19 项自动化测试（纯离线）
 pytest -v
 
 # 案例 1（纯离线）：CH32H417 200MHz 逻辑分析仪（默认闭合 vs 排针开槽对比）
@@ -135,7 +136,7 @@ eprj3-enclosure run -i fixtures/downloaded/ch32h417/ch32h417_logic_analyzer.epro
 eprj3-enclosure generate -i out/case1_full_closed/board_geometry.json -c configs/ch32h417_header_slots.json -o out/case1_full_slotted
 ```
 
-- **预期结果**：解析 `33.3756 × 33.3756 mm`（板厚 `1.5862 mm`）、90 器件（80 明确 / 10 估算），过滤 1 个 QFN 下方镀铜散热孔；闭合模式整壳高 `19.0862 mm`，启用排针开槽降至 `15.5862 mm`（`total_volume_mm3 = 8511.63`，实心 PLA 上限 `10.55 g`）；`printability_check` 精确标注 `CN1`（`27.81 mm`）与 `USB1`（`11.58 mm`）跨分型面 U 形开口在倒扣打印时无需桥接支撑；全 90 器件 B-Rep 干涉 `0.0 mm³`。
+- **预期结果**：解析 `33.3756 × 33.3756 mm`（板厚 `1.5862 mm`）、90 器件（80 明确 / 10 估算），过滤 1 个非安装孔器件（`U1`）下方镀铜孔；闭合模式整壳高 `19.0862 mm`，启用排针开槽降至 `15.5862 mm`（`total_volume_mm3 = 8511.63`，实心 PLA 上限 `10.55 g`）；`printability_check` 精确标注 `CN1`（`27.81 mm`）与 `USB1`（`11.58 mm`）跨分型面 U 形开口在倒扣打印时无需桥接支撑；全 90 器件 B-Rep 干涉 `0.0 mm³`。
 
 #### 案例 2（完整）：嘉立创官方 `.eprj3` 示例 + 动态改版（ECO）幂等 Keepout 回写
 - **来源与授权**：[easyeda/easyeda-eprj3-format](https://github.com/easyeda/easyeda-eprj3-format)（官方文档示例，原仓库未附独立协议，故仅按需校验拉取）
@@ -159,7 +160,7 @@ eprj3-enclosure writeback \
   -c out/eco_r2.json
 ```
 
-- **预期结果**：生成下壳 `[42.465, 28.876, 6.6] mm`、上壳 `[42.465, 28.876, 6.0] mm`，`digital_verification_pass: true`；第 1 轮 `writeback` 写入 4 个 Keepout 并重开核对 `4/4` 匹配；第 2 轮 ECO 重跑回报 `deletedStaleCount: 4`、`createdCount: 4`、`totalRegionsAfterReopen: 4`、`staleRemaining: []`、`roundtrip_pass: true`（旧 Keepout 干净替换，零重复叠加）。
+- **预期结果**：生成下壳 `[42.465, 28.876, 6.6] mm`、上壳 `[42.465, 28.876, 6.0] mm`，`digital_verification_pass: true`；第 1 轮 `writeback` 写入 4 个 Keepout 并重开核对 `4/4` 匹配；第 2 轮 ECO 重跑回报 `deletedStaleCount: 4`、`createdCount: 4`、`totalRegionsAfterReopen: 4`、`staleRemaining: []`、`roundtrip_pass: true`（旧 Keepout 干净替换，零重复叠加；完整脱敏实机输出见 [docs/examples/eco_writeback_roundtrip_sample.json](docs/examples/eco_writeback_roundtrip_sample.json)）。
 
 #### 案例 3：非矩形板框报错处理（L 型板）
 - **来源与授权**：自建 MIT 夹具 `fixtures/non_rect_lshape/`（6 顶点 L 型板，面积比 `0.75`）
