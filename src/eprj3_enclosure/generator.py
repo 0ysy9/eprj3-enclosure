@@ -158,75 +158,373 @@ def build_enclosure(geom: dict[str, Any], cfg: EnclosureConfig) -> dict[str, Any
     upper_cavity = _make_rect_prism(cx, cy, inner_w, inner_h, z_split - 0.5, top_inner_h + 0.5, inner_r)
     upper = upper.cut(upper_cavity)
 
-    # --- 3. Mounting Bosses (aligned with mounting holes) ---
+    # --- 3. Retention Strategy: Screw Bosses OR Holeless (PCB Ledge + Hold-Down Ribs + Snap-Fit Clips) ---
+    mounting_holes = geom.get("mounting_holes", [])
+    effective_retention = (
+        ("bosses" if len(mounting_holes) > 0 else "snap_ledge")
+        if cfg.retention_mode == "auto"
+        else cfg.retention_mode
+    )
+
     boss_report: list[dict[str, Any]] = []
+    retention_report: dict[str, Any] = {
+        "mode": effective_retention,
+        "fastener_preset": cfg.fastener_preset if effective_retention == "bosses" else None,
+        "pcb_ledges": [],
+        "hold_down_ribs": [],
+        "snap_clips": [],
+    }
     top_occupied_xy: list[tuple[float, float, float, float]] = []
 
-    for mh in geom.get("mounting_holes", []):
-        hx, hy = norm_xy(float(mh["x_mm"]), float(mh["y_mm"]))
-        drill_d = float(mh["drill_diameter_mm"])
-        max_r = min(hx + xy_clr, bw - hx + xy_clr, hy + xy_clr, bh - hy + xy_clr)
-        eff_od = min(float(cfg.boss_od_mm), max(drill_d + 1.6, 2.0 * max_r - 0.1))
+    if effective_retention == "bosses":
+        for mh in mounting_holes:
+            hx, hy = norm_xy(float(mh["x_mm"]), float(mh["y_mm"]))
+            drill_d = float(mh["drill_diameter_mm"])
+            max_r = min(hx + xy_clr, bw - hx + xy_clr, hy + xy_clr, bh - hy + xy_clr)
+            eff_od = min(float(cfg.boss_od_mm), max(drill_d + 1.6, 2.0 * max_r - 0.1))
 
-        # Lower standoff pillar (Z = z_bot_inner .. 0.0)
-        standoff = (
-            cq.Workplane("XY")
-            .workplane(offset=z_bot_inner)
-            .center(hx, hy)
-            .circle(eff_od / 2.0)
-            .extrude(bot_clr)
-        )
-        lower = lower.union(standoff)
-        pilot_hole = (
-            cq.Workplane("XY")
-            .workplane(offset=z_bot_inner + 0.8)
-            .center(hx, hy)
-            .circle(float(cfg.boss_bottom_hole_d_mm) / 2.0)
-            .extrude(bot_clr + 1.0)
-        )
-        lower = lower.cut(pilot_hole)
-
-        # Upper clamping boss (Z = z_split + 0.1 .. z_top_inner)
-        clamp_gap = 0.1
-        clamp_h = top_inner_h - clamp_gap
-        if clamp_h > 0.5:
-            up_boss = (
+            # Lower standoff pillar (Z = z_bot_inner .. 0.0)
+            standoff = (
                 cq.Workplane("XY")
-                .workplane(offset=z_split + clamp_gap)
+                .workplane(offset=z_bot_inner)
                 .center(hx, hy)
                 .circle(eff_od / 2.0)
-                .extrude(clamp_h)
+                .extrude(bot_clr)
             )
-            upper = upper.union(up_boss)
-            up_hole = (
+            lower = lower.union(standoff)
+            pilot_hole = (
                 cq.Workplane("XY")
-                .workplane(offset=z_split - 0.5)
+                .workplane(offset=z_bot_inner + 0.8)
                 .center(hx, hy)
-                .circle(float(cfg.boss_top_hole_d_mm) / 2.0)
-                .extrude(upper_total_h + 1.0)
+                .circle(float(cfg.boss_bottom_hole_d_mm) / 2.0)
+                .extrude(bot_clr + 1.0)
             )
-            upper = upper.cut(up_hole)
-            if cfg.boss_top_cbore_depth_mm > 0 and cfg.boss_top_cbore_d_mm > cfg.boss_top_hole_d_mm:
-                cbore = (
-                    cq.Workplane("XY")
-                    .workplane(offset=z_top_outer - float(cfg.boss_top_cbore_depth_mm))
-                    .center(hx, hy)
-                    .circle(float(cfg.boss_top_cbore_d_mm) / 2.0)
-                    .extrude(float(cfg.boss_top_cbore_depth_mm) + 0.5)
-                )
-                upper = upper.cut(cbore)
+            lower = lower.cut(pilot_hole)
 
-        r_occ = eff_od / 2.0 + 1.5
-        top_occupied_xy.append((hx - r_occ, hy - r_occ, hx + r_occ, hy + r_occ))
-        boss_report.append({
-            "hole_name": mh["name"],
-            "x_mm": round(hx, 4),
-            "y_mm": round(hy, 4),
-            "pcb_drill_mm": drill_d,
-            "boss_od_mm": round(eff_od, 3),
-            "lower_standoff_z_range_mm": [round(z_bot_inner, 3), 0.0],
-            "upper_boss_z_range_mm": [round(z_split + clamp_gap, 3), round(z_top_inner, 3)],
-        })
+            # Upper clamping boss (Z = z_split + 0.1 .. z_top_inner)
+            clamp_gap = 0.1
+            clamp_h = top_inner_h - clamp_gap
+            if clamp_h > 0.5:
+                up_boss = (
+                    cq.Workplane("XY")
+                    .workplane(offset=z_split + clamp_gap)
+                    .center(hx, hy)
+                    .circle(eff_od / 2.0)
+                    .extrude(clamp_h)
+                )
+                upper = upper.union(up_boss)
+                up_hole = (
+                    cq.Workplane("XY")
+                    .workplane(offset=z_split - 0.5)
+                    .center(hx, hy)
+                    .circle(float(cfg.boss_top_hole_d_mm) / 2.0)
+                    .extrude(upper_total_h + 1.0)
+                )
+                upper = upper.cut(up_hole)
+                if cfg.boss_top_cbore_depth_mm > 0 and cfg.boss_top_cbore_d_mm > cfg.boss_top_hole_d_mm:
+                    cbore = (
+                        cq.Workplane("XY")
+                        .workplane(offset=z_top_outer - float(cfg.boss_top_cbore_depth_mm))
+                        .center(hx, hy)
+                        .circle(float(cfg.boss_top_cbore_d_mm) / 2.0)
+                        .extrude(float(cfg.boss_top_cbore_depth_mm) + 0.5)
+                    )
+                    upper = upper.cut(cbore)
+
+            r_occ = eff_od / 2.0 + 1.5
+            top_occupied_xy.append((hx - r_occ, hy - r_occ, hx + r_occ, hy + r_occ))
+            boss_report.append({
+                "hole_name": mh["name"],
+                "x_mm": round(hx, 4),
+                "y_mm": round(hy, 4),
+                "pcb_drill_mm": drill_d,
+                "boss_od_mm": round(eff_od, 3),
+                "lower_standoff_z_range_mm": [round(z_bot_inner, 3), 0.0],
+                "upper_boss_z_range_mm": [round(z_split + clamp_gap, 3), round(z_top_inner, 3)],
+            })
+
+    # Pre-collect normalized component XY bboxes by side for smart ledge/rib collision avoidance
+    comp_boxes_by_side: dict[str, list[tuple[str, float, float, float, float]]] = {"top": [], "bottom": []}
+    port_edges_used: set[str] = set()
+    for c in components:
+        bb = c.get("world_bbox_mm")
+        if bb and c["category"] != "mounting_hole":
+            w0x, w0y = norm_xy(bb["min_x"], bb["min_y"])
+            w1x, w1y = norm_xy(bb["max_x"], bb["max_y"])
+            comp_boxes_by_side[c["side"]].append((c["designator"], w0x, w0y, w1x, w1y))
+        if c["category"] in ("usb_c", "usb", "connector", "button") and c.get("facing_edge"):
+            port_edges_used.add(str(c["facing_edge"]))
+
+    def _find_blocking_comps(side_key: str, x0: float, y0: float, x1: float, y1: float, margin: float = 0.35) -> list[str]:
+        hits = []
+        for des, cx0, cy0, cx1, cy1 in comp_boxes_by_side[side_key]:
+            if (x0 - margin) < cx1 and (x1 + margin) > cx0 and (y0 - margin) < cy1 and (y1 + margin) > cy0:
+                hits.append(des)
+        return hits
+
+    upper_expected_w = outer_w
+    upper_expected_h = outer_h
+    upper_expected_z = upper_total_h
+
+    if effective_retention == "snap_ledge":
+        ledge_in = min(float(cfg.pcb_ledge_inward_mm), min(bw, bh) * 0.12)
+        ledge_len = min(float(cfg.pcb_ledge_length_mm), min(bw, bh) * 0.22)
+        # Candidate corner pads: (name, x0, y0, x1, y1) anchored into inner wall (-xy_clr .. bw+xy_clr)
+        def _corner_box(corner_name: str, inward: float, span: float) -> tuple[float, float, float, float]:
+            if corner_name == "BL":
+                return (-xy_clr, -xy_clr, inward, span)
+            if corner_name == "BR":
+                return (bw - inward, -xy_clr, bw + xy_clr, span)
+            if corner_name == "TR":
+                return (bw - inward, bh - span, bw + xy_clr, bh + xy_clr)
+            return (-xy_clr, bh - span, inward, bh + xy_clr)
+
+        # Helper to scan free edge segments when corners are crowded by components
+        def _find_edge_fallback_boxes(side_key: str, existing_count: int, inward: float, span: float) -> list[tuple[str, tuple[float, float, float, float]]]:
+            if existing_count >= 2:
+                return []
+            added: list[tuple[str, tuple[float, float, float, float]]] = []
+            half_sp = span / 2.0
+            edge_pad = max(inner_r + 1.0, 2.5)
+            # Prefer edges without sidewall ports first, then remaining edges
+            ordered_edges = sorted(("left", "right", "bottom", "top"), key=lambda e: (e in port_edges_used, e))
+            for edge in ordered_edges:
+                if existing_count + len(added) >= 2:
+                    break
+                axis_len = bh if edge in ("left", "right") else bw
+                start = edge_pad + half_sp
+                end = axis_len - edge_pad - half_sp
+                if end < start:
+                    continue
+                # Sample from center outward for balanced clamping
+                mid = (start + end) / 2.0
+                steps = max(1, int((end - start) / 2.0) + 1)
+                candidates = sorted(
+                    [start + (end - start) * i / max(1, steps) for i in range(steps + 1)],
+                    key=lambda v: abs(v - mid),
+                )
+                for pos in candidates:
+                    if edge == "left":
+                        box = (-xy_clr, pos - half_sp, inward, pos + half_sp)
+                    elif edge == "right":
+                        box = (bw - inward, pos - half_sp, bw + xy_clr, pos + half_sp)
+                    elif edge == "bottom":
+                        box = (pos - half_sp, -xy_clr, pos + half_sp, inward)
+                    else:
+                        box = (pos - half_sp, bh - inward, pos + half_sp, bh + xy_clr)
+                    if not _find_blocking_comps(side_key, *box, margin=0.55):
+                        added.append((f"{edge}_edge", box))
+                        break
+            return added
+
+        # (a) Lower PCB corner ledges (Z = z_bot_inner .. 0.0)
+        added_ledge_count = 0
+        for cname in ("BL", "BR", "TR", "TL"):
+            chosen = None
+            blockers: list[str] = []
+            for scale_in, scale_sp in ((ledge_in, ledge_len), (max(0.8, ledge_in * 0.75), max(2.2, ledge_len * 0.55))):
+                bx_a, by_a, bx_b, by_b = _corner_box(cname, scale_in, scale_sp)
+                blockers = _find_blocking_comps("bottom", bx_a, by_a, bx_b, by_b)
+                if not blockers:
+                    chosen = (bx_a, by_a, bx_b, by_b)
+                    break
+            if chosen:
+                bx_a, by_a, bx_b, by_b = chosen
+                ledge = _make_rect_prism(
+                    (bx_a + bx_b) / 2.0,
+                    (by_a + by_b) / 2.0,
+                    bx_b - bx_a,
+                    by_b - by_a,
+                    z_bot_inner,
+                    bot_clr,
+                )
+                if inner_r > 0.05:
+                    ledge = ledge.intersect(lower_cavity)
+                lower = lower.union(ledge)
+                added_ledge_count += 1
+                retention_report["pcb_ledges"].append({
+                    "corner": cname,
+                    "status": "added",
+                    "xy_bounds_mm": [round(bx_a, 3), round(by_a, 3), round(bx_b, 3), round(by_b, 3)],
+                    "z_range_mm": [round(z_bot_inner, 3), 0.0],
+                })
+            else:
+                retention_report["pcb_ledges"].append({
+                    "corner": cname,
+                    "status": "skipped_component_clearance",
+                    "blocked_by": blockers,
+                })
+        for ename, (bx_a, by_a, bx_b, by_b) in _find_edge_fallback_boxes("bottom", added_ledge_count, max(0.9, ledge_in * 0.85), max(3.0, ledge_len * 0.75)):
+            ledge = _make_rect_prism(
+                (bx_a + bx_b) / 2.0,
+                (by_a + by_b) / 2.0,
+                bx_b - bx_a,
+                by_b - by_a,
+                z_bot_inner,
+                bot_clr,
+            )
+            if inner_r > 0.05:
+                ledge = ledge.intersect(lower_cavity)
+            lower = lower.union(ledge)
+            retention_report["pcb_ledges"].append({
+                "corner": ename,
+                "status": "added",
+                "xy_bounds_mm": [round(bx_a, 3), round(by_a, 3), round(bx_b, 3), round(by_b, 3)],
+                "z_range_mm": [round(z_bot_inner, 3), 0.0],
+            })
+
+        # (b) Upper hold-down ribs (Z = z_split + 0.15 .. z_top_inner)
+        rib_gap = 0.15
+        rib_h = top_inner_h - rib_gap
+        if rib_h > 0.5:
+            added_rib_count = 0
+            for cname in ("BL", "BR", "TR", "TL"):
+                chosen = None
+                blockers = []
+                for scale_in, scale_sp in ((ledge_in, ledge_len), (max(0.8, ledge_in * 0.75), max(2.2, ledge_len * 0.55))):
+                    bx_a, by_a, bx_b, by_b = _corner_box(cname, scale_in, scale_sp)
+                    blockers = _find_blocking_comps("top", bx_a, by_a, bx_b, by_b)
+                    if not blockers:
+                        chosen = (bx_a, by_a, bx_b, by_b)
+                        break
+                if chosen:
+                    bx_a, by_a, bx_b, by_b = chosen
+                    rib = _make_rect_prism(
+                        (bx_a + bx_b) / 2.0,
+                        (by_a + by_b) / 2.0,
+                        bx_b - bx_a,
+                        by_b - by_a,
+                        z_split + rib_gap,
+                        rib_h,
+                    )
+                    if inner_r > 0.05:
+                        rib = rib.intersect(upper_cavity)
+                    upper = upper.union(rib)
+                    top_occupied_xy.append((bx_a - 1.0, by_a - 1.0, bx_b + 1.0, by_b + 1.0))
+                    added_rib_count += 1
+                    retention_report["hold_down_ribs"].append({
+                        "corner": cname,
+                        "status": "added",
+                        "xy_bounds_mm": [round(bx_a, 3), round(by_a, 3), round(bx_b, 3), round(by_b, 3)],
+                        "z_range_mm": [round(z_split + rib_gap, 3), round(z_top_inner, 3)],
+                    })
+                else:
+                    retention_report["hold_down_ribs"].append({
+                        "corner": cname,
+                        "status": "skipped_component_clearance",
+                        "blocked_by": blockers,
+                    })
+            for ename, (bx_a, by_a, bx_b, by_b) in _find_edge_fallback_boxes("top", added_rib_count, max(0.9, ledge_in * 0.85), max(3.0, ledge_len * 0.75)):
+                rib = _make_rect_prism(
+                    (bx_a + bx_b) / 2.0,
+                    (by_a + by_b) / 2.0,
+                    bx_b - bx_a,
+                    by_b - by_a,
+                    z_split + rib_gap,
+                    rib_h,
+                )
+                if inner_r > 0.05:
+                    rib = rib.intersect(upper_cavity)
+                upper = upper.union(rib)
+                top_occupied_xy.append((bx_a - 1.0, by_a - 1.0, bx_b + 1.0, by_b + 1.0))
+                retention_report["hold_down_ribs"].append({
+                    "corner": ename,
+                    "status": "added",
+                    "xy_bounds_mm": [round(bx_a, 3), round(by_a, 3), round(bx_b, 3), round(by_b, 3)],
+                    "z_range_mm": [round(z_split + rib_gap, 3), round(z_top_inner, 3)],
+                })
+
+        # (c) Perimeter cantilever snap-fit clips (upper) + recessed catch pockets (lower)
+        if cfg.enable_snap_clips and lower_total_h >= 4.2:
+            lr_blocked = ("left" in port_edges_used) or ("right" in port_edges_used)
+            bt_blocked = ("bottom" in port_edges_used) or ("top" in port_edges_used)
+            clip_axis = "lr" if (not lr_blocked or bt_blocked) else "bt"
+
+            clip_clr = float(cfg.snap_clip_clearance_mm)
+            clip_t = float(cfg.snap_clip_thickness_mm)
+            clip_drop = min(float(cfg.snap_clip_drop_mm), lower_total_h - 1.4)
+            pocket_depth = min(0.7, max(0.4, wall - 1.25))  # keep >= 1.25 mm remaining lower wall!
+            barb_engage = max(0.3, pocket_depth - clip_clr)
+            bridge_h = min(1.8, upper_total_h - 0.5)
+
+            if clip_axis == "lr":
+                snap_w = min(float(cfg.snap_clip_width_mm), max(4.0, bh - 2.0 * outer_r - 4.0))
+                for side_name, sign, x_outer in (("left", -1.0, -xy_clr - wall), ("right", 1.0, bw + xy_clr + wall)):
+                    # Catch pocket in lower outer wall
+                    p_x0 = (x_outer - 0.4) if sign < 0 else (x_outer - pocket_depth)
+                    p_x1 = (x_outer + pocket_depth) if sign < 0 else (x_outer + 0.4)
+                    pocket = _make_rect_prism(
+                        (p_x0 + p_x1) / 2.0,
+                        cy,
+                        p_x1 - p_x0,
+                        snap_w + 0.6,
+                        z_split - clip_drop + 0.3,
+                        1.6,
+                    )
+                    lower = lower.cut(pocket)
+
+                    # Upper snap arm + top anchor bridge + inward catch barb
+                    arm_x0 = (x_outer - clip_clr - clip_t) if sign < 0 else (x_outer + clip_clr)
+                    arm_x1 = (x_outer - clip_clr) if sign < 0 else (x_outer + clip_clr + clip_t)
+                    arm = _make_rect_prism((arm_x0 + arm_x1) / 2.0, cy, arm_x1 - arm_x0, snap_w, z_split - clip_drop, clip_drop + bridge_h)
+
+                    br_x0 = arm_x0 if sign < 0 else (x_outer - 0.6)
+                    br_x1 = (x_outer + 0.6) if sign < 0 else arm_x1
+                    bridge = _make_rect_prism((br_x0 + br_x1) / 2.0, cy, br_x1 - br_x0, snap_w, z_split, bridge_h)
+
+                    bb_x0 = (arm_x1 - 0.1) if sign < 0 else (x_outer - barb_engage)
+                    bb_x1 = (x_outer + barb_engage) if sign < 0 else (arm_x0 + 0.1)
+                    barb = _make_rect_prism((bb_x0 + bb_x1) / 2.0, cy, bb_x1 - bb_x0, snap_w, z_split - clip_drop + 0.5, 1.2)
+
+                    upper = upper.union(arm).union(bridge).union(barb)
+                    retention_report["snap_clips"].append({
+                        "wall": side_name,
+                        "width_mm": round(snap_w, 3),
+                        "arm_thickness_mm": clip_t,
+                        "drop_mm": round(clip_drop, 3),
+                        "pocket_depth_mm": round(pocket_depth, 3),
+                        "remaining_wall_at_pocket_mm": round(wall - pocket_depth, 3),
+                    })
+                upper_expected_w = outer_w + 2.0 * (clip_clr + clip_t)
+                upper_expected_z = upper_total_h + clip_drop
+            else:
+                snap_w = min(float(cfg.snap_clip_width_mm), max(4.0, bw - 2.0 * outer_r - 4.0))
+                for side_name, sign, y_outer in (("bottom", -1.0, -xy_clr - wall), ("top", 1.0, bh + xy_clr + wall)):
+                    p_y0 = (y_outer - 0.4) if sign < 0 else (y_outer - pocket_depth)
+                    p_y1 = (y_outer + pocket_depth) if sign < 0 else (y_outer + 0.4)
+                    pocket = _make_rect_prism(
+                        cx,
+                        (p_y0 + p_y1) / 2.0,
+                        snap_w + 0.6,
+                        p_y1 - p_y0,
+                        z_split - clip_drop + 0.3,
+                        1.6,
+                    )
+                    lower = lower.cut(pocket)
+
+                    arm_y0 = (y_outer - clip_clr - clip_t) if sign < 0 else (y_outer + clip_clr)
+                    arm_y1 = (y_outer - clip_clr) if sign < 0 else (y_outer + clip_clr + clip_t)
+                    arm = _make_rect_prism(cx, (arm_y0 + arm_y1) / 2.0, snap_w, arm_y1 - arm_y0, z_split - clip_drop, clip_drop + bridge_h)
+
+                    br_y0 = arm_y0 if sign < 0 else (y_outer - 0.6)
+                    br_y1 = (y_outer + 0.6) if sign < 0 else arm_y1
+                    bridge = _make_rect_prism(cx, (br_y0 + br_y1) / 2.0, snap_w, br_y1 - br_y0, z_split, bridge_h)
+
+                    bb_y0 = (arm_y1 - 0.1) if sign < 0 else (y_outer - barb_engage)
+                    bb_y1 = (y_outer + barb_engage) if sign < 0 else (arm_y0 + 0.1)
+                    barb = _make_rect_prism(cx, (bb_y0 + bb_y1) / 2.0, snap_w, bb_y1 - bb_y0, z_split - clip_drop + 0.5, 1.2)
+
+                    upper = upper.union(arm).union(bridge).union(barb)
+                    retention_report["snap_clips"].append({
+                        "wall": side_name,
+                        "width_mm": round(snap_w, 3),
+                        "arm_thickness_mm": clip_t,
+                        "drop_mm": round(clip_drop, 3),
+                        "pocket_depth_mm": round(pocket_depth, 3),
+                        "remaining_wall_at_pocket_mm": round(wall - pocket_depth, 3),
+                    })
+                upper_expected_h = outer_h + 2.0 * (clip_clr + clip_t)
+                upper_expected_z = upper_total_h + clip_drop
 
     # --- 4. Interface Cutouts ---
     cutout_report: list[dict[str, Any]] = []
@@ -436,10 +734,12 @@ def build_enclosure(geom: dict[str, Any], cfg: EnclosureConfig) -> dict[str, Any
             "outer_h_mm": round(outer_h, 4),
             "lower_z_mm": round(lower_total_h, 4),
             "upper_z_mm": round(upper_total_h, 4),
+            "upper_extents_mm": [round(upper_expected_w, 4), round(upper_expected_h, 4), round(upper_expected_z, 4)],
             "assembled_total_z_mm": round(z_top_outer - z_bot_outer, 4),
             "inner_top_clearance_mm": round(top_inner_h, 4),
             "inner_bottom_clearance_mm": round(bot_clr, 4),
         },
+        "retention": retention_report,
         "bosses": boss_report,
         "cutouts": cutout_report,
         "vents_added": vents_added,
@@ -517,9 +817,10 @@ def generate_enclosure_artifacts(
         cfg.pla_density_g_per_cm3,
         cfg.dim_tolerance_mm,
     )
+    upper_exp_xyz = tuple(exp.get("upper_extents_mm") or (exp["outer_w_mm"], exp["outer_h_mm"], exp["upper_z_mm"]))
     upper_mesh = verify_stl_mesh(
         upper_stl,
-        (exp["outer_w_mm"], exp["outer_h_mm"], exp["upper_z_mm"]),
+        (float(upper_exp_xyz[0]), float(upper_exp_xyz[1]), float(upper_exp_xyz[2])),
         cfg.pla_density_g_per_cm3,
         cfg.dim_tolerance_mm,
     )
@@ -550,6 +851,7 @@ def generate_enclosure_artifacts(
         cutouts=built["cutouts"],
         lower_mesh=lower_mesh,
         upper_mesh=upper_mesh,
+        retention=built["retention"],
     )
 
     report = {
@@ -558,6 +860,7 @@ def generate_enclosure_artifacts(
         "expected_dims": exp,
         "meshes": {"bottom_shell": lower_mesh, "top_shell": upper_mesh},
         "total_estimated_pla_g": round(lower_mesh["estimated_pla_g"] + upper_mesh["estimated_pla_g"], 2),
+        "retention": built["retention"],
         "bosses": built["bosses"],
         "cutouts": built["cutouts"],
         "vents_added": built["vents_added"],

@@ -28,10 +28,13 @@ def test_printability_check_normal_walls_and_wide_cutout(tmp_path: Path):
     assert pc["verification_mode"] == "digital_only"
     assert pc["nozzle_diameter_mm"] == 0.4
 
-    # Min wall thickness: default 2.0 mm >= 1.2 mm -> pass
+    # Min wall thickness: outer wall 2.0 mm, snap-clip pocket remaining wall 1.3 mm >= 1.2 mm -> pass
     wt = pc["min_wall_thickness_check"]
     assert wt["recommended_min_wall_mm"] == 1.2
-    assert wt["measured_min_wall_mm"] == 2.0
+    assert wt["measured_min_wall_mm"] == 1.3
+    by_feat = {f["feature"]: f["thickness_mm"] for f in wt["features"]}
+    assert by_feat["outer_side_wall"] == 2.0
+    assert by_feat["snap_clip_left_pocket_remaining_wall"] == 1.3
     assert wt["pass"] is True
     assert wt["warnings"] == []
 

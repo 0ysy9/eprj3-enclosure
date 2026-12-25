@@ -16,6 +16,7 @@ def compute_printability_check(
     cutouts: list[dict[str, Any]],
     lower_mesh: dict[str, Any],
     upper_mesh: dict[str, Any],
+    retention: dict[str, Any] | None = None,
     nozzle_diameter_mm: float = 0.4,
     min_wall_recommended_mm: float = 1.2,
     bridge_warn_mm: float = 10.0,
@@ -35,6 +36,11 @@ def compute_printability_check(
         up_radial = round((od - float(cfg.boss_top_hole_d_mm)) / 2.0, 3)
         wall_samples.append({"feature": f"boss_{b['hole_name']}_lower_radial_wall", "thickness_mm": low_radial})
         wall_samples.append({"feature": f"boss_{b['hole_name']}_upper_radial_wall", "thickness_mm": up_radial})
+
+    for clip in (retention or {}).get("snap_clips", []):
+        wname = clip["wall"]
+        wall_samples.append({"feature": f"snap_clip_{wname}_arm", "thickness_mm": round(float(clip["arm_thickness_mm"]), 3)})
+        wall_samples.append({"feature": f"snap_clip_{wname}_pocket_remaining_wall", "thickness_mm": round(float(clip["remaining_wall_at_pocket_mm"]), 3)})
 
     min_wall = min(s["thickness_mm"] for s in wall_samples)
     wall_warnings = [
@@ -300,14 +306,29 @@ def format_assembly_report_md(report: dict[str, Any]) -> str:
             f"  - 碰撞器件 `{comp_err['designator']}`：下壳 `{comp_err['lower_collision_mm3']} mm³`，上壳 `{comp_err['upper_collision_mm3']} mm³`"
         )
 
-    lines.extend(["", "## 3. 螺柱与接口开口", ""])
+    lines.extend(["", "## 3. 固定结构（螺柱 / 无孔卡扣台阶）与接口开口", ""])
+    ret = report.get("retention") or {}
+    if ret:
+        mode_label = (
+            f"螺柱紧固（紧固件预设：`{ret.get('fastener_preset') or 'custom'}`）"
+            if ret.get("mode") == "bosses"
+            else "无孔板卡扣 + 板边限位台阶 + 上盖压筋（snap_ledge）"
+        )
+        lines.append(f"- **固定模式**：{mode_label}")
+        if ret.get("mode") == "snap_ledge":
+            added_ledges = [x["corner"] for x in ret.get("pcb_ledges", []) if x["status"] == "added"]
+            added_ribs = [x["corner"] for x in ret.get("hold_down_ribs", []) if x["status"] == "added"]
+            clips = [f"{x['wall']}(宽{x['width_mm']}mm)" for x in ret.get("snap_clips", [])]
+            lines.append(f"  - 下壳板边限位台阶：{added_ledges or '无'}")
+            lines.append(f"  - 上壳角落压筋：{added_ribs or '无'}")
+            lines.append(f"  - 外周卡扣：{', '.join(clips) if clips else '未启用'}")
     if report["bosses"]:
         lines.append(f"- **螺柱数量**：{len(report['bosses'])}")
         for b in report["bosses"]:
             lines.append(
                 f"  - `{b['hole_name']}` @ `({b['x_mm']}, {b['y_mm']}) mm`：PCB 孔径 `{b['pcb_drill_mm']} mm`，螺柱外径 `{b['boss_od_mm']} mm`"
             )
-    else:
+    elif ret.get("mode") != "snap_ledge":
         lines.append("- **螺柱数量**：0（该工程未检测到有效安装孔）")
 
     if report["cutouts"]:

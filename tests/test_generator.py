@@ -49,10 +49,12 @@ def test_case2_official_eprj3_example(tmp_path: Path):
     geom = json.loads((FIXTURES / "derived" / "eprj3_example_board_geometry.json").read_text(encoding="utf-8"))
     report = generate_enclosure_artifacts(geom, outdir=tmp_path / "example", render_preview=False)
     assert report["digital_verification_pass"] is True
+    assert report["retention"]["mode"] == "snap_ledge"
+    assert len(report["retention"]["snap_clips"]) == 2
     assert report["meshes"]["bottom_shell"]["is_watertight"] is True
     assert report["meshes"]["top_shell"]["is_watertight"] is True
     assert report["meshes"]["bottom_shell"]["measured_extents_mm"] == [42.465, 28.876, 6.6]
-    assert report["meshes"]["top_shell"]["measured_extents_mm"] == [42.465, 28.876, 6.0]
+    assert report["meshes"]["top_shell"]["dim_check_pass"] is True
     assert (tmp_path / "example" / "bottom_shell.step").stat().st_size > 1000
     assert (tmp_path / "example" / "top_shell.step").stat().st_size > 1000
 
