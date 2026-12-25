@@ -53,7 +53,7 @@ def build_enclosure(geom: dict[str, Any], cfg: EnclosureConfig) -> dict[str, Any
     by0 = float(board["min_y_mm"])
     bw = float(board["width_mm"])
     bh = float(board["height_mm"])
-    pcb_t = float(board["thickness_mm"])
+    pcb_t = float(cfg.board_thickness_override_mm) if cfg.board_thickness_override_mm is not None else float(board["thickness_mm"])
     board_r = max(0.0, float(board.get("corner_radius_mm", 0.0)))
 
     def norm_xy(x: float, y: float) -> tuple[float, float]:

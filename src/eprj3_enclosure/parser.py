@@ -472,6 +472,76 @@ def extract_height_mm(
     }
 
 
+def resolve_board_thickness_mm(layer_phys_records: list[tuple[dict[str, Any], dict[str, Any]]]) -> dict[str, Any]:
+    """Resolve total PCB thickness (mm) from LAYER_PHYS records.
+
+    Handles both:
+    - Official TLayerPhys schema (0.1 mm disk unit: thickness / 10.0, e.g. 16.0 -> 1.6 mm,
+      copper 1oz ~ 0.35, FR4 core ~ 12.6-15.1).
+    - Real JLCEDA Pro client files written in mil (thickness * 0.0254, e.g. 62.994 -> 1.6 mm,
+      copper 1oz ~ 1.378, FR4 core ~ 41.9-59.4).
+    """
+    entries: list[tuple[int | None, str, float]] = []
+    for head, body in layer_phys_records:
+        th = float(body.get("thickness") or 0.0)
+        if th <= 0.0:
+            continue
+        lid = None
+        rec_id = head.get("id")
+        if isinstance(rec_id, str) and rec_id.startswith("["):
+            try:
+                parsed = json.loads(rec_id)
+                if isinstance(parsed, list) and len(parsed) >= 2:
+                    lid = int(parsed[1])
+            except Exception:
+                pass
+        elif isinstance(rec_id, list) and len(rec_id) >= 2:
+            try:
+                lid = int(rec_id[1])
+            except Exception:
+                pass
+        mat = str(body.get("material") or "")
+        entries.append((lid, mat, th))
+
+    if not entries:
+        return {
+            "thickness_mm": 1.6,
+            "thickness_estimated": True,
+            "thickness_unit_detected": "default_fallback",
+        }
+
+    total_raw = sum(th for _, _, th in entries)
+    copper_vals = [th for lid, _, th in entries if lid in (1, 2)]
+    has_mil_text_hint = any("mil" in mat.lower() for _, mat, _ in entries)
+
+    # Check copper layer magnitudes when available:
+    # - In 0.1 mm schema: 0.5oz..2oz copper is 0.175..0.70 (typically 0.35 for 1oz).
+    # - In client mil format: 1oz copper is ~1.378 mil and total stackup for >=0.8mm PCB is >=31.5.
+    if has_mil_text_hint and total_raw >= 25.0:
+        unit = "mil_legacy"
+        thickness_mm = round(total_raw * MIL_TO_MM, 4)
+    elif copper_vals and all(0.05 <= c <= 0.85 for c in copper_vals) and total_raw <= 35.0:
+        unit = "0.1mm_schema"
+        thickness_mm = round(total_raw / 10.0, 4)
+    elif copper_vals and all(1.0 <= c <= 3.5 for c in copper_vals) and total_raw >= 28.0:
+        unit = "mil_legacy"
+        thickness_mm = round(total_raw * MIL_TO_MM, 4)
+    elif total_raw <= 26.0:
+        # 5.5..26.0 in 0.1mm -> 0.55..2.60 mm (standard PCBs), whereas in mil it would be <=0.66 mm
+        unit = "0.1mm_schema"
+        thickness_mm = round(total_raw / 10.0, 4)
+    else:
+        # >26.0 in mil -> >0.66 mm (e.g. 62.994 -> 1.60 mm), whereas in 0.1mm 63.0 would be 6.3 mm
+        unit = "mil_legacy"
+        thickness_mm = round(total_raw * MIL_TO_MM, 4)
+
+    return {
+        "thickness_mm": thickness_mm,
+        "thickness_estimated": False,
+        "thickness_unit_detected": unit,
+    }
+
+
 def parse_project(input_path: str | Path) -> dict[str, Any]:
     """Parse an .eprj3 / .epro2 / .epcb2 input into a decoupled board_geometry.json dict."""
     path = Path(input_path)
@@ -500,14 +570,11 @@ def parse_project(input_path: str | Path) -> dict[str, Any]:
 
     pcb_doc = max(pcb_docs, key=lambda d: sum(1 for h, _ in d["active"] if h.get("type") == "COMPONENT"))
 
-    # 1. Board thickness from LAYER_PHYS
-    total_thickness_mil = 0.0
-    for head, body in pcb_doc["active"]:
-        if head.get("type") == "LAYER_PHYS":
-            th = float(body.get("thickness") or 0)
-            if th > 0:
-                total_thickness_mil += th
-    board_thickness_mm = round(total_thickness_mil * MIL_TO_MM, 4) if total_thickness_mil > 0 else 1.6
+    # 1. Board thickness from LAYER_PHYS (supports both official 0.1mm schema and client mil output)
+    layer_phys_records = [
+        (head, body) for head, body in pcb_doc["active"] if head.get("type") == "LAYER_PHYS"
+    ]
+    thickness_info = resolve_board_thickness_mm(layer_phys_records)
 
     # 2. Board outline (BOARD singleton or layer 11 POLY)
     outline_pts: list[tuple[float, float]] = []
@@ -531,8 +598,9 @@ def parse_project(input_path: str | Path) -> dict[str, Any]:
 
     board_info = analyze_outline(outline_pts, shape_meta)
     board_info["source"] = outline_source
-    board_info["thickness_mm"] = board_thickness_mm
-    board_info["thickness_estimated"] = total_thickness_mil <= 0
+    board_info["thickness_mm"] = thickness_info["thickness_mm"]
+    board_info["thickness_estimated"] = thickness_info["thickness_estimated"]
+    board_info["thickness_unit_detected"] = thickness_info["thickness_unit_detected"]
 
     bx0 = float(board_info.get("min_x_mm", 0.0))
     bx1 = float(board_info.get("max_x_mm", 0.0))

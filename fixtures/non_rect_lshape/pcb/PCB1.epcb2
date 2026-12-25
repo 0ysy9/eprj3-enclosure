@@ -1,4 +1,4 @@
 {"type":"DOCHEAD","ticket":1}||{"docType":"PCB","client":"synthetic0000001","uuid":"a1b2c3d4e5f60001","version":"1"}|
 {"type":"META","ticket":2,"id":"META"}||{"title":"PCB1","board":"b100000000000001"}|
-{"type":"LAYER_PHYS","ticket":3,"id":["LAYER_PHYS",361]}||{"material":"FR4","thickness":62.9921,"permittivity":4.5,"lossTangent":0,"isKeepIsland":true,"zIndex":1001}|
+{"type":"LAYER_PHYS","ticket":3,"id":["LAYER_PHYS",361]}||{"material":"FR4","thickness":16.0,"permittivity":4.5,"lossTangent":0,"isKeepIsland":true,"zIndex":1001}|
 {"type":"POLY","ticket":4,"id":"1111111111111111"}||{"partitionId":"","groupId":0,"netName":"","layerId":11,"width":10,"path":[0,0,"L",1968.5039,0,1968.5039,787.4016,984.252,787.4016,984.252,1574.8031,0,1574.8031,0,0],"locked":false,"zIndex":-1,"polyType":"BOARD_OUTLINE"}|

@@ -16,7 +16,8 @@
     "reason": null,
     "source": "POLY:layer11:BOARD_OUTLINE",
     "thickness_mm": 1.6,
-    "thickness_estimated": false
+    "thickness_estimated": false,
+    "thickness_unit_detected": "mil_legacy"
   },
   "mounting_holes": [],
   "rejected_hole_candidates": [],

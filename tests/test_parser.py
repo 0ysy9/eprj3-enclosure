@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from eprj3_enclosure.parser import analyze_outline, extract_poly_points_mm, parse_project
+from eprj3_enclosure.parser import (
+    analyze_outline,
+    extract_poly_points_mm,
+    parse_project,
+    resolve_board_thickness_mm,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "fixtures"
@@ -19,6 +24,7 @@ def test_parse_rounded_rect_m3_fixture():
     assert abs(board["width_mm"] - 60.0) < 0.01
     assert abs(board["height_mm"] - 40.0) < 0.01
     assert abs(board["thickness_mm"] - 1.6) < 0.01
+    assert board["thickness_unit_detected"] == "0.1mm_schema"
     assert len(geom["mounting_holes"]) == 4
 
     by_des = {c["designator"]: c for c in geom["components"]}
@@ -62,6 +68,52 @@ def test_parse_rounded_rect_arc_polyline():
     assert abs(info["corner_radius_mm"] - 2.5) < 0.05
     assert abs(info["width_mm"] - 50.0) < 0.05
     assert abs(info["height_mm"] - 30.0) < 0.05
+
+
+def test_resolve_board_thickness_dual_unit_schema_and_client_mil():
+    # 1. Official TLayerPhys schema (0.1 mm disk unit): 16.0 -> 1.6 mm
+    r_single = resolve_board_thickness_mm([
+        ({"id": ["LAYER_PHYS", 361]}, {"material": "FR4", "thickness": 16.0}),
+    ])
+    assert r_single["thickness_unit_detected"] == "0.1mm_schema"
+    assert abs(r_single["thickness_mm"] - 1.6) < 1e-4
+
+    # 2. Official TLayerPhys multi-layer example (0.1 mm): 0.35 + 15.1 + 0.35 + 0.1 + 0.1 = 16.0 -> 1.6 mm
+    r_multi_01mm = resolve_board_thickness_mm([
+        ({"id": '["LAYER_PHYS",5]'}, {"material": "", "thickness": 0.1}),
+        ({"id": '["LAYER_PHYS",1]'}, {"material": "Cu", "thickness": 0.35}),
+        ({"id": '["LAYER_PHYS",361]'}, {"material": "FR4", "thickness": 15.1}),
+        ({"id": '["LAYER_PHYS",2]'}, {"material": "Cu", "thickness": 0.35}),
+        ({"id": '["LAYER_PHYS",6]'}, {"material": "", "thickness": 0.1}),
+    ])
+    assert r_multi_01mm["thickness_unit_detected"] == "0.1mm_schema"
+    assert abs(r_multi_01mm["thickness_mm"] - 1.6) < 1e-4
+
+    # 3. Thin 0.8 mm board in official 0.1 mm schema
+    r_thin = resolve_board_thickness_mm([
+        ({"id": '["LAYER_PHYS",1]'}, {"material": "Cu", "thickness": 0.35}),
+        ({"id": '["LAYER_PHYS",361]'}, {"material": "FR4", "thickness": 7.3}),
+        ({"id": '["LAYER_PHYS",2]'}, {"material": "Cu", "thickness": 0.35}),
+    ])
+    assert r_thin["thickness_unit_detected"] == "0.1mm_schema"
+    assert abs(r_thin["thickness_mm"] - 0.8) < 1e-4
+
+    # 4. Real JLCEDA Pro client mil format (eprj3-example stackup = 62.994 mil -> 1.600 mm)
+    r_mil = resolve_board_thickness_mm([
+        ({"id": '["LAYER_PHYS",5]'}, {"material": "", "thickness": 0.394}),
+        ({"id": '["LAYER_PHYS",1]'}, {"material": None, "thickness": 1.379}),
+        ({"id": '["LAYER_PHYS",361]'}, {"material": "FR4", "thickness": 59.449}),
+        ({"id": '["LAYER_PHYS",2]'}, {"material": None, "thickness": 1.378}),
+        ({"id": '["LAYER_PHYS",6]'}, {"material": "", "thickness": 0.394}),
+    ])
+    assert r_mil["thickness_unit_detected"] == "mil_legacy"
+    assert abs(r_mil["thickness_mm"] - 1.6) < 0.001
+
+    # 5. Empty LAYER_PHYS falls back to 1.6 mm estimated
+    r_empty = resolve_board_thickness_mm([])
+    assert r_empty["thickness_unit_detected"] == "default_fallback"
+    assert r_empty["thickness_estimated"] is True
+    assert r_empty["thickness_mm"] == 1.6
 
 
 def test_parse_non_rectangular_lshape_rejected():

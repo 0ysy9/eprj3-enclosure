@@ -71,6 +71,9 @@ class EnclosureConfig:
     dim_tolerance_mm: float = 0.05
     pla_density_g_per_cm3: float = 1.24
 
+    # Optional board thickness override in mm (None = use parsed LAYER_PHYS thickness)
+    board_thickness_override_mm: float | None = None
+
     # Per-component manual height overrides: {"J1": 3.26, "H1": 8.5}
     height_overrides_mm: dict[str, float] = field(default_factory=dict)
 
