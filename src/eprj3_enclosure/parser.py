@@ -483,7 +483,13 @@ def resolve_board_thickness_mm(layer_phys_records: list[tuple[dict[str, Any], di
     """
     entries: list[tuple[int | None, str, float]] = []
     for head, body in layer_phys_records:
-        th = float(body.get("thickness") or 0.0)
+        raw_th = body.get("thickness")
+        if raw_th is None or raw_th == "":
+            continue
+        try:
+            th = float(raw_th)
+        except (TypeError, ValueError):
+            continue
         if th <= 0.0:
             continue
         lid = None
@@ -514,10 +520,11 @@ def resolve_board_thickness_mm(layer_phys_records: list[tuple[dict[str, Any], di
     copper_vals = [th for lid, _, th in entries if lid in (1, 2)]
     has_mil_text_hint = any("mil" in mat.lower() for _, mat, _ in entries)
 
-    # Check copper layer magnitudes when available:
+    # Check explicit unit hints and copper layer magnitudes when available:
+    # - Explicit "mil" in material text (>= 10.0 mil ~= 0.25 mm+ thin/standard boards) -> mil_legacy.
     # - In 0.1 mm schema: 0.5oz..2oz copper is 0.175..0.70 (typically 0.35 for 1oz).
-    # - In client mil format: 1oz copper is ~1.378 mil and total stackup for >=0.8mm PCB is >=31.5.
-    if has_mil_text_hint and total_raw >= 25.0:
+    # - In client mil format: 1oz copper is ~1.378 mil and total stackup for >=0.8mm PCB is >=28.0.
+    if has_mil_text_hint and total_raw >= 10.0:
         unit = "mil_legacy"
         thickness_mm = round(total_raw * MIL_TO_MM, 4)
     elif copper_vals and all(0.05 <= c <= 0.85 for c in copper_vals) and total_raw <= 35.0:
@@ -526,12 +533,12 @@ def resolve_board_thickness_mm(layer_phys_records: list[tuple[dict[str, Any], di
     elif copper_vals and all(1.0 <= c <= 3.5 for c in copper_vals) and total_raw >= 28.0:
         unit = "mil_legacy"
         thickness_mm = round(total_raw * MIL_TO_MM, 4)
-    elif total_raw <= 26.0:
-        # 5.5..26.0 in 0.1mm -> 0.55..2.60 mm (standard PCBs), whereas in mil it would be <=0.66 mm
+    elif total_raw <= 35.0:
+        # Up to 35.0 in 0.1mm -> up to 3.50 mm thick boards; real mil boards with copper layers hit the branch above
         unit = "0.1mm_schema"
         thickness_mm = round(total_raw / 10.0, 4)
     else:
-        # >26.0 in mil -> >0.66 mm (e.g. 62.994 -> 1.60 mm), whereas in 0.1mm 63.0 would be 6.3 mm
+        # >35.0 in mil -> >0.89 mm (e.g. 62.994 -> 1.60 mm), whereas in 0.1mm 63.0 would be 6.3 mm
         unit = "mil_legacy"
         thickness_mm = round(total_raw * MIL_TO_MM, 4)
 

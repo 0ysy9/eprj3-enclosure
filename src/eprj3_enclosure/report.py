@@ -120,6 +120,20 @@ def compute_printability_check(
                 "needs_support_in_recommended_orientation": False,
                 "advice": f"顶面开窗 `{des}`（{sx}×{sy} mm）在上壳倒扣 180° 打印时直接贴合热床，无桥接/悬垂风险。",
             })
+        elif ctype in ("top_window_circle", "bottom_window_circle"):
+            diam = round(float(c.get("diameter_mm", 0.0)), 3)
+            is_top = ctype == "top_window_circle"
+            cutout_checks.append({
+                "designator": des,
+                "cutout_type": ctype,
+                "geometry_type": "flat_on_build_plate_when_inverted" if is_top else "flat_on_build_plate",
+                "span_mm": diam,
+                "risk_level": "low",
+                "needs_support_in_recommended_orientation": False,
+                "advice": (
+                    f"{'顶面' if is_top else '底面'}圆形光孔 `{des}`（Ø{diam} mm）在推荐打印方向下直接贴合热床，无桥接/悬垂风险。"
+                ),
+            })
 
     cbore_note = None
     if bosses and cfg.boss_top_cbore_depth_mm > 0 and cfg.boss_top_cbore_d_mm > cfg.boss_top_hole_d_mm:
@@ -239,6 +253,13 @@ def format_assembly_report_md(report: dict[str, Any]) -> str:
     inter = report["interferences"]
     status = "PASS（纯数字验证通过）" if report["digital_verification_pass"] else "FAIL（存在异常项）"
 
+    pc = report.get("printability_check")
+    pla_density = (
+        pc["volume_and_bbox_check"]["pla_density_g_per_cm3"]
+        if pc and pc.get("volume_and_bbox_check")
+        else 1.24
+    )
+
     lines = [
         f"# 装配检查与数字验证报告：{report.get('project_name', 'unknown')}",
         "",
@@ -246,7 +267,7 @@ def format_assembly_report_md(report: dict[str, Any]) -> str:
         "- **验证方式**：纯数字验证（STL 水密/流形检测 + 外形尺寸核对 + CadQuery B-Rep 3D 布尔干涉检测；未进行实物 3D 打印）",
         f"- **板框形态**：`{dims.get('board_shape')}`（板角圆角 `{dims.get('board_corner_radius_mm')} mm`，外壳外圆角 `{dims.get('outer_corner_radius_mm')} mm`）",
         f"- **整壳外形**：`{dims['outer_w_mm']} × {dims['outer_h_mm']} × {dims['assembled_total_z_mm']} mm`（下壳高 `{dims['lower_z_mm']} mm`，上壳高 `{dims['upper_z_mm']} mm`）",
-        f"- **预估耗材上限（PLA 1.24 g/cm³ 实心体积）**：`{report['total_estimated_pla_g']} g`",
+        f"- **预估耗材上限（PLA {pla_density} g/cm³ 实心体积）**：`{report['total_estimated_pla_g']} g`",
         "",
         "## 1. 网格与尺寸核对",
         "",
@@ -269,8 +290,11 @@ def format_assembly_report_md(report: dict[str, Any]) -> str:
         f"- 下壳 vs PCB：`{inter['lower_vs_pcb_mm3']} mm³`",
         f"- 上壳 vs PCB：`{inter['upper_vs_pcb_mm3']} mm³`",
         f"- 下壳 vs 上壳：`{inter['lower_vs_upper_mm3']} mm³`",
+        f"- 已检查器件包络数：`{inter.get('checked_component_count', 0)}`（跳过无包络/零高度器件数：`{inter.get('skipped_component_count', 0)}`）",
         f"- 器件干涉数量：`{len(inter['components'])}`",
     ])
+    for skipped in inter.get("skipped_components", []):
+        lines.append(f"  - 跳过检查器件 `{skipped['designator']}`（原因：`{skipped['reason']}`）")
     for comp_err in inter["components"]:
         lines.append(
             f"  - 碰撞器件 `{comp_err['designator']}`：下壳 `{comp_err['lower_collision_mm3']} mm³`，上壳 `{comp_err['upper_collision_mm3']} mm³`"

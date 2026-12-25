@@ -77,6 +77,15 @@ class EnclosureConfig:
     # Per-component manual height overrides: {"J1": 3.26, "H1": 8.5}
     height_overrides_mm: dict[str, float] = field(default_factory=dict)
 
+    def __post_init__(self) -> None:
+        if self.board_thickness_override_mm is not None:
+            val = float(self.board_thickness_override_mm)
+            if val <= 0.0:
+                raise ValueError(f"board_thickness_override_mm must be > 0, got {self.board_thickness_override_mm}")
+            self.board_thickness_override_mm = val
+        if self.pla_density_g_per_cm3 <= 0.0:
+            raise ValueError(f"pla_density_g_per_cm3 must be > 0, got {self.pla_density_g_per_cm3}")
+
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 

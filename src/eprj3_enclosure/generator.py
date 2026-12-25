@@ -54,6 +54,8 @@ def build_enclosure(geom: dict[str, Any], cfg: EnclosureConfig) -> dict[str, Any
     bw = float(board["width_mm"])
     bh = float(board["height_mm"])
     pcb_t = float(cfg.board_thickness_override_mm) if cfg.board_thickness_override_mm is not None else float(board["thickness_mm"])
+    if pcb_t <= 0.0:
+        raise ValueError(f"Resolved PCB thickness must be > 0 mm, got {pcb_t}")
     board_r = max(0.0, float(board.get("corner_radius_mm", 0.0)))
 
     def norm_xy(x: float, y: float) -> tuple[float, float]:
@@ -380,10 +382,15 @@ def build_enclosure(geom: dict[str, Any], cfg: EnclosureConfig) -> dict[str, Any
             .extrude(pcb_t + 1.0)
         )
 
+    checked_comp_count = 0
+    skipped_components: list[dict[str, str]] = []
     interferences: dict[str, Any] = {
         "lower_vs_pcb_mm3": _intersection_volume(lower, pcb_solid),
         "upper_vs_pcb_mm3": _intersection_volume(upper, pcb_solid),
         "lower_vs_upper_mm3": _intersection_volume(lower, upper),
+        "checked_component_count": 0,
+        "skipped_component_count": 0,
+        "skipped_components": skipped_components,
         "components": [],
     }
 
@@ -392,8 +399,13 @@ def build_enclosure(geom: dict[str, Any], cfg: EnclosureConfig) -> dict[str, Any
             continue
         bb = c.get("world_bbox_mm")
         comp_h = float(c["height"]["height_mm"])
-        if not bb or comp_h <= 0:
+        if not bb:
+            skipped_components.append({"designator": c["designator"], "reason": "missing_world_bbox_mm"})
             continue
+        if comp_h <= 0:
+            skipped_components.append({"designator": c["designator"], "reason": "non_positive_height_mm"})
+            continue
+        checked_comp_count += 1
         w0x, w0y = norm_xy(bb["min_x"], bb["min_y"])
         w1x, w1y = norm_xy(bb["max_x"], bb["max_y"])
         cw_x, cw_y = max(w1x - w0x, 0.2), max(w1y - w0y, 0.2)
@@ -408,6 +420,9 @@ def build_enclosure(geom: dict[str, Any], cfg: EnclosureConfig) -> dict[str, Any
                 "lower_collision_mm3": v_low,
                 "upper_collision_mm3": v_up,
             })
+
+    interferences["checked_component_count"] = checked_comp_count
+    interferences["skipped_component_count"] = len(skipped_components)
 
     return {
         "lower": lower,

@@ -109,7 +109,45 @@ def test_resolve_board_thickness_dual_unit_schema_and_client_mil():
     assert r_mil["thickness_unit_detected"] == "mil_legacy"
     assert abs(r_mil["thickness_mm"] - 1.6) < 0.001
 
-    # 5. Empty LAYER_PHYS falls back to 1.6 mm estimated
+    # 5. Thin 0.55 mm board in mil with explicit "mil" material text (21.65 mil -> 0.55 mm, NOT 2.165 mm)
+    r_thin_mil_hint = resolve_board_thickness_mm([
+        ({"id": '["LAYER_PHYS",361]'}, {"material": "FR4 21.6mil", "thickness": 21.65}),
+    ])
+    assert r_thin_mil_hint["thickness_unit_detected"] == "mil_legacy"
+    assert abs(r_thin_mil_hint["thickness_mm"] - 0.5499) < 0.002
+
+    # 6. Thick 3.0 mm & 3.2 mm single-FR4 boards in official 0.1 mm schema (no copper records)
+    r_thick_30 = resolve_board_thickness_mm([
+        ({"id": '["LAYER_PHYS",361]'}, {"material": "FR4", "thickness": 30.0}),
+    ])
+    assert r_thick_30["thickness_unit_detected"] == "0.1mm_schema"
+    assert abs(r_thick_30["thickness_mm"] - 3.0) < 1e-4
+
+    r_thick_32 = resolve_board_thickness_mm([
+        ({"id": '["LAYER_PHYS",361]'}, {"material": "FR4", "thickness": 32.0}),
+    ])
+    assert r_thick_32["thickness_unit_detected"] == "0.1mm_schema"
+    assert abs(r_thick_32["thickness_mm"] - 3.2) < 1e-4
+
+    # 7. Real 0.8 mm thin board in mil with 1oz copper layers (31.456 mil -> 0.799 mm)
+    r_thin_mil_cu = resolve_board_thickness_mm([
+        ({"id": '["LAYER_PHYS",1]'}, {"material": "1oz", "thickness": 1.378}),
+        ({"id": '["LAYER_PHYS",361]'}, {"material": "FR4", "thickness": 28.7}),
+        ({"id": '["LAYER_PHYS",2]'}, {"material": "1oz", "thickness": 1.378}),
+    ])
+    assert r_thin_mil_cu["thickness_unit_detected"] == "mil_legacy"
+    assert abs(r_thin_mil_cu["thickness_mm"] - 0.799) < 0.002
+
+    # 8. Dirty non-numeric thickness values must be skipped safely without raising
+    r_dirty = resolve_board_thickness_mm([
+        ({"id": '["LAYER_PHYS",1]'}, {"material": "Cu", "thickness": "N/A"}),
+        ({"id": '["LAYER_PHYS",2]'}, {"material": "Cu", "thickness": {"bad": 1}}),
+        ({"id": '["LAYER_PHYS",361]'}, {"material": "FR4", "thickness": 16.0}),
+    ])
+    assert r_dirty["thickness_unit_detected"] == "0.1mm_schema"
+    assert abs(r_dirty["thickness_mm"] - 1.6) < 1e-4
+
+    # 9. Empty LAYER_PHYS falls back to 1.6 mm estimated
     r_empty = resolve_board_thickness_mm([])
     assert r_empty["thickness_unit_detected"] == "default_fallback"
     assert r_empty["thickness_estimated"] is True
