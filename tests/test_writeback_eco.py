@@ -136,3 +136,80 @@ def test_writeback_eco_idempotent_replaces_stale_regions(tmp_path: Path, monkeyp
     assert r2["reopen_verify_phase"]["staleRemaining"] == []
     r2_ids = {c["id"] for c in r2["write_phase"]["created"]}
     assert r1_ids.isdisjoint(r2_ids)
+
+
+def test_writeback_eco_holeless_snap_ledge_top_and_bottom_keepouts(tmp_path: Path, monkeypatch):
+    """Holeless boards write bottom-layer (2) PCB ledge & top-layer (1) hold-down rib NO_COMPONENTS Keepouts idempotently."""
+    board_dir = FIXTURES / "regression" / "side_slide_switch_board"
+    geom = parse_project(board_dir)
+    copy_dir = tmp_path / "holeless_eco_copy"
+
+    # Also verify CH32H417 derived geometry produces bottom ledges (layer 2) + fallback edge ribs (layer 1)
+    ch32_geom = json.loads((FIXTURES / "derived" / "ch32h417_board_geometry.json").read_text(encoding="utf-8"))
+    ch32_specs = writeback.build_keepout_specs(ch32_geom)
+    ch32_labels = {s["label"]: s for s in ch32_specs}
+    assert any(k.startswith("ENC_LEDGE_KO_") and s["layer"] == 2 and s["ruleType"] == [2] for k, s in ch32_labels.items())
+    assert any(k.startswith("ENC_RIB_KO_") and s["layer"] == 1 and s["ruleType"] == [2] for k, s in ch32_labels.items())
+    assert "ENC_RIB_KO_left_edge" in ch32_labels or "ENC_RIB_KO_bottom_edge" in ch32_labels
+
+    # Mock 2-round ECO on holeless board with changing pcb_ledge_inward_mm
+    store: dict[str, dict[str, Any]] = {}
+    id_counter = {"n": 0}
+
+    def fake_run_cli(cli_bin: str, cli_args: list[str], stdin_text: str | None = None, timeout_s: int = 90) -> dict[str, Any]:
+        cmd = cli_args[0]
+        if cmd == "open":
+            return {"ok": True, "value": {"sessionId": "mock-holeless"}}
+        if cmd == "session":
+            return {"ok": True, "value": {"status": "closed"}}
+        if cmd == "invoke":
+            payload = json.loads(cli_args[cli_args.index("--args") + 1])
+            if "specs" in payload:
+                deleted = sum(1 for sid in payload.get("staleIds", []) if store.pop(sid, None) is not None)
+                before_cnt = len(store)
+                created = []
+                for s in payload["specs"]:
+                    id_counter["n"] += 1
+                    rid = f"hl_{id_counter['n']:04d}"
+                    store[rid] = {"id": rid, "label": s["label"], "layer": s["layer"], "ruleType": s["ruleType"]}
+                    created.append(store[rid])
+                return {"ok": True, "value": {"pcbName": "PCB1", "deletedStaleCount": deleted, "beforeRegionCount": before_cnt, "createdCount": len(created), "created": created, "saved": True}}
+            if "expectedItems" in payload:
+                expected = payload["expectedItems"]
+                stale_ids = set(payload.get("staleIds", []))
+                mismatches = [
+                    {"id": e["id"]}
+                    for e in expected
+                    if e["id"] not in store or store[e["id"]]["layer"] != e["layer"] or sorted(store[e["id"]]["ruleType"]) != sorted(e["ruleType"])
+                ]
+                return {"ok": True, "value": {"pcbName": "PCB1", "totalRegionsAfterReopen": len(store), "expectedCount": len(expected), "matchedCount": len(expected) - len(mismatches), "mismatches": mismatches, "staleRemaining": sorted(stale_ids.intersection(store.keys()))}}
+        raise AssertionError(f"Unexpected CLI args: {cli_args}")
+
+    monkeypatch.setattr(writeback, "_run_cli", fake_run_cli)
+
+    r1 = writeback.writeback_keepouts_to_copy(
+        geom=geom,
+        project_dir=board_dir,
+        copy_dir=copy_dir,
+        cfg=EnclosureConfig(pcb_ledge_inward_mm=1.2),
+        verify_reopen=True,
+    )
+    assert r1["roundtrip_pass"] is True
+    created_r1 = r1["write_phase"]["created"]
+    # 4 wall strips (layer 1) + 4 bottom ledges (layer 2) + 4 top hold-down ribs (layer 1) = 12 regions
+    assert len([c for c in created_r1 if c["label"].startswith("ENC_LEDGE_KO_") and c["layer"] == 2]) == 4
+    assert len([c for c in created_r1 if c["label"].startswith("ENC_RIB_KO_") and c["layer"] == 1]) == 4
+    assert len(created_r1) == 12
+
+    r2 = writeback.writeback_keepouts_to_copy(
+        geom=geom,
+        project_dir=board_dir,
+        copy_dir=copy_dir,
+        cfg=EnclosureConfig(pcb_ledge_inward_mm=1.6),
+        verify_reopen=True,
+    )
+    assert r2["roundtrip_pass"] is True
+    assert r2["write_phase"]["deletedStaleCount"] == 12
+    assert r2["reopen_verify_phase"]["totalRegionsAfterReopen"] == 12
+    assert r2["reopen_verify_phase"]["staleRemaining"] == []
+

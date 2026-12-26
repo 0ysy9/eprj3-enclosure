@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import CliWritebackError, EnclosureConfig, UnsupportedBoardError, get_cli_binary
+from .retention import plan_snap_ledge_zones, resolve_retention_mode
 
 MM_TO_MIL = 1.0 / 0.0254
 MANIFEST_FILENAME = ".eprj3-enclosure-keepouts.json"
@@ -53,8 +54,12 @@ def _run_cli(cli_bin: str, cli_args: list[str], stdin_text: str | None = None, t
     raise CliWritebackError(f"No JSON envelope returned by {cmd} (rc={proc.returncode}):\n{combined[-600:]}")
 
 
-def build_keepout_specs(geom: dict[str, Any], cfg: EnclosureConfig | None = None) -> list[dict[str, Any]]:
-    """Compute screw-boss and inner-wall Keepout rectangles in PCB mil coordinates."""
+def build_keepout_specs(
+    geom: dict[str, Any],
+    cfg: EnclosureConfig | None = None,
+    retention: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Compute screw-boss, snap_ledge (bottom ledges + top hold-down ribs), and inner-wall Keepouts in PCB mil coords."""
     cfg = cfg or EnclosureConfig()
     board = geom["board"]
     if not board.get("supported"):
@@ -67,30 +72,64 @@ def build_keepout_specs(geom: dict[str, Any], cfg: EnclosureConfig | None = None
 
     boss_ko_od = float(cfg.boss_od_mm) + 2.0 * float(cfg.boss_keepout_margin_mm)
     wall_inset = float(cfg.wall_keepout_inset_mm)
+    effective_mode = (retention.get("mode") if retention else None) or resolve_retention_mode(geom, cfg)
 
     specs: list[dict[str, Any]] = []
 
     # 1. Screw boss keepouts around each mounting hole (Multi layer 12: NO_COMPONENTS + NO_WIRES)
-    for idx, mh in enumerate(geom.get("mounting_holes", []), 1):
-        hx = float(mh["x_mm"])
-        hy = float(mh["y_mm"])
-        half = boss_ko_od / 2.0
-        specs.append({
-            "label": f"ENC_BOSS_KO_{mh.get('name') or idx}",
-            "layer": 12,
-            "ruleType": [2, 5],  # NO_COMPONENTS (2) + NO_WIRES (5)
-            "rect_mil": [
-                "R",
-                round((hx - half) * MM_TO_MIL, 3),
-                round((hy + half) * MM_TO_MIL, 3),
-                round(boss_ko_od * MM_TO_MIL, 3),
-                round(boss_ko_od * MM_TO_MIL, 3),
-                0,
-                0,
-            ],
-        })
+    if effective_mode == "bosses":
+        for idx, mh in enumerate(geom.get("mounting_holes", []), 1):
+            hx = float(mh["x_mm"])
+            hy = float(mh["y_mm"])
+            half = boss_ko_od / 2.0
+            specs.append({
+                "label": f"ENC_BOSS_KO_{mh.get('name') or idx}",
+                "layer": 12,
+                "ruleType": [2, 5],  # NO_COMPONENTS (2) + NO_WIRES (5)
+                "rect_mil": [
+                    "R",
+                    round((hx - half) * MM_TO_MIL, 3),
+                    round((hy + half) * MM_TO_MIL, 3),
+                    round(boss_ko_od * MM_TO_MIL, 3),
+                    round(boss_ko_od * MM_TO_MIL, 3),
+                    0,
+                    0,
+                ],
+            })
 
-    # 2. Inner-wall perimeter clearance keepout strips (Top layer 1: NO_COMPONENTS [2])
+    # 2. Holeless snap_ledge contact zones: Bottom PCB ledges (layer 2) & Top hold-down ribs (layer 1)
+    if effective_mode == "snap_ledge":
+        zone_src = retention if (retention and ("pcb_ledges" in retention or "hold_down_ribs" in retention)) else plan_snap_ledge_zones(geom, cfg)
+        for key, layer_id, prefix in (
+            ("pcb_ledges", 2, "ENC_LEDGE_KO"),
+            ("hold_down_ribs", 1, "ENC_RIB_KO"),
+        ):
+            for item in zone_src.get(key, []):
+                if item.get("status") != "added" or not item.get("xy_bounds_mm"):
+                    continue
+                x0, y0, x1, y1 = [float(v) for v in item["xy_bounds_mm"]]
+                # Clip contact projection cleanly to PCB footprint [0..bw, 0..bh]
+                cx0, cy0 = max(0.0, x0), max(0.0, y0)
+                cx1, cy1 = min(bw, x1), min(bh, y1)
+                rw, rh = cx1 - cx0, cy1 - cy0
+                if rw < 0.2 or rh < 0.2:
+                    continue
+                specs.append({
+                    "label": f"{prefix}_{item.get('corner', 'ZONE')}",
+                    "layer": layer_id,
+                    "ruleType": [2],  # NO_COMPONENTS
+                    "rect_mil": [
+                        "R",
+                        round((bx0 + cx0) * MM_TO_MIL, 3),
+                        round((by0 + cy1) * MM_TO_MIL, 3),  # topLeftY (Y increases upward)
+                        round(rw * MM_TO_MIL, 3),
+                        round(rh * MM_TO_MIL, 3),
+                        0,
+                        0,
+                    ],
+                })
+
+    # 3. Inner-wall perimeter clearance keepout strips (Top layer 1: NO_COMPONENTS [2])
     edges = [
         ("ENC_WALL_KO_TOP", bx0, by0 + bh, bw, wall_inset),
         ("ENC_WALL_KO_BOTTOM", bx0, by0 + wall_inset, bw, wall_inset),
@@ -228,6 +267,7 @@ def writeback_keepouts_to_copy(
     cli_bin: str | None = None,
     verify_reopen: bool = True,
     mode: str = "half_offline",
+    retention: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Write Keepout zones into a fresh copy of an .eprj3 project and verify persistence."""
     src_dir = Path(project_dir)
@@ -261,7 +301,7 @@ def writeback_keepouts_to_copy(
         raise CliWritebackError(f"No .eprj3 index file found inside {dst_dir}")
     eprj_file = eprj_files[0]
 
-    specs = build_keepout_specs(geom, cfg)
+    specs = build_keepout_specs(geom, cfg, retention=retention)
     exe = get_cli_binary(cli_bin)
 
     # Phase 1: Open headless, write Keepouts, save, close

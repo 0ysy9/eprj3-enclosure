@@ -87,6 +87,10 @@ def _cmd_writeback(args: argparse.Namespace) -> int:
 
     geom = json.loads(Path(args.geometry).read_text(encoding="utf-8"))
     cfg = EnclosureConfig.from_file(args.config)
+    retention = None
+    if args.report:
+        rep_data = json.loads(Path(args.report).read_text(encoding="utf-8"))
+        retention = rep_data.get("retention")
     res = writeback_keepouts_to_copy(
         geom=geom,
         project_dir=args.project_dir,
@@ -95,6 +99,7 @@ def _cmd_writeback(args: argparse.Namespace) -> int:
         cli_bin=args.cli,
         verify_reopen=not args.no_verify,
         mode=args.mode,
+        retention=retention,
     )
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0 if res["roundtrip_pass"] else 1
@@ -144,6 +149,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp_wb.add_argument("-p", "--project-dir", required=True, help="Source .eprj3 project directory (read-only)")
     sp_wb.add_argument("-d", "--copy-dir", required=True, help="Target copy directory for safe write-back")
     sp_wb.add_argument("-c", "--config", default=None, help="Optional parameter override JSON file")
+    sp_wb.add_argument("-r", "--report", default=None, help="Optional assembly_report.json to reuse exact snap_ledge retention zones")
     sp_wb.add_argument("--cli", default=None, help="JLCEDA Pro CLI binary (default: LCEDA_CLI_BIN or lceda-pro)")
     sp_wb.add_argument("--mode", default="half_offline", choices=["half_offline", "offline", "online"], help="CLI session mode")
     sp_wb.add_argument("--no-verify", action="store_true", help="Skip reopen round-trip verification")
