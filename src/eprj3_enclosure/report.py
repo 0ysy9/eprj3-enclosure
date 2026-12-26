@@ -359,9 +359,12 @@ def build_suggested_config_patch(report: dict[str, Any], cfg: EnclosureConfig | 
             "reason": f"封闭侧窗 {names} 存在大跨度桥接风险，开启 dfm_auto_downgrade_bridges=true 自动降级为分型面 U 形开口槽。",
         })
 
-    # 3. B-Rep interference -> deterministically expand clearances
+    # 3. B-Rep interference (envelope OR optional real PCB STEP surface collision) -> expand clearances
     comp_errs = inter.get("components") or []
-    if any(float(e.get("upper_collision_mm3", 0.0)) > 0 for e in comp_errs):
+    step_v = report.get("step_verification") or {}
+    has_upper_hit = any(float(e.get("upper_collision_mm3", 0.0)) > 0 for e in comp_errs) or float(step_v.get("step_vs_upper_mm3", 0.0)) > 0
+    has_lower_hit = any(float(e.get("lower_collision_mm3", 0.0)) > 0 for e in comp_errs) or float(step_v.get("step_vs_lower_mm3", 0.0)) > 0
+    if has_upper_hit:
         new_top_margin = round(float(cfg.top_component_margin_mm) + 1.5, 2)
         auto_patch["top_component_margin_mm"] = new_top_margin
         actions.append({
@@ -369,9 +372,9 @@ def build_suggested_config_patch(report: dict[str, Any], cfg: EnclosureConfig | 
             "severity": "error",
             "auto_applicable": True,
             "patch": {"top_component_margin_mm": new_top_margin},
-            "reason": f"检测到上壳器件包络干涉，将 top_component_margin_mm 增大至 {new_top_margin} mm。",
+            "reason": f"检测到上壳器件/STEP 实体干涉，将 top_component_margin_mm 增大至 {new_top_margin} mm。",
         })
-    if any(float(e.get("lower_collision_mm3", 0.0)) > 0 for e in comp_errs):
+    if has_lower_hit:
         new_bot_clr = round(float(cfg.min_bottom_clearance_mm) + 1.5, 2)
         auto_patch["min_bottom_clearance_mm"] = new_bot_clr
         actions.append({
@@ -379,7 +382,7 @@ def build_suggested_config_patch(report: dict[str, Any], cfg: EnclosureConfig | 
             "severity": "error",
             "auto_applicable": True,
             "patch": {"min_bottom_clearance_mm": new_bot_clr},
-            "reason": f"检测到下壳器件包络干涉，将 min_bottom_clearance_mm 增大至 {new_bot_clr} mm。",
+            "reason": f"检测到下壳器件/STEP 实体干涉，将 min_bottom_clearance_mm 增大至 {new_bot_clr} mm。",
         })
     if float(inter.get("lower_vs_pcb_mm3", 0.0)) > 0 or float(inter.get("upper_vs_pcb_mm3", 0.0)) > 0:
         new_xy = round(float(cfg.xy_clearance_mm) + 0.3, 2)
@@ -536,6 +539,17 @@ def format_assembly_report_md(report: dict[str, Any]) -> str:
         lines.append(
             f"  - 碰撞器件 `{comp_err['designator']}`：下壳 `{comp_err['lower_collision_mm3']} mm³`，上壳 `{comp_err['upper_collision_mm3']} mm³`"
         )
+
+    step_v = report.get("step_verification")
+    if step_v:
+        lines.extend([
+            "",
+            "### 2.1 可选真实 PCB STEP 高度反哺与真曲面 B-Rep 干涉校验",
+            "",
+            f"- **STEP 文件**：`{step_v['step_file']}`（对齐模式 `{step_v['alignment_mode']}`，实体数 `{step_v['solid_count']}`）",
+            f"- **真曲面干涉体积**：下壳 vs STEP `{step_v['step_vs_lower_mm3']} mm³`，上壳 vs STEP `{step_v['step_vs_upper_mm3']} mm³` → **{'PASS' if step_v['brep_surface_pass'] else 'FAIL'}**",
+            f"- **自动反填高度器件数**：`{len(step_v.get('backfilled_height_overrides_mm', {}))}`（`{step_v.get('backfilled_height_overrides_mm', {})}`）",
+        ])
 
     lines.extend(["", "## 3. 固定结构（螺柱 / 无孔卡扣台阶）与接口开口", ""])
     ret = report.get("retention") or {}

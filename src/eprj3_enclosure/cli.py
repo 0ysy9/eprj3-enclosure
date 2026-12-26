@@ -57,6 +57,7 @@ def _cmd_generate(args: argparse.Namespace) -> int:
         outdir=args.outdir,
         cfg=cfg,
         render_preview=not args.no_preview,
+        pcb_step_path=args.pcb_step,
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["digital_verification_pass"] else 1
@@ -77,6 +78,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         outdir=out,
         cfg=cfg,
         render_preview=not args.no_preview,
+        pcb_step_path=args.pcb_step,
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["digital_verification_pass"] else 1
@@ -132,6 +134,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp_gen.add_argument("-i", "--input", required=True, help="Input board_geometry.json path")
     sp_gen.add_argument("-o", "--outdir", required=True, help="Output directory for STL/STEP/reports/preview")
     sp_gen.add_argument("-c", "--config", default=None, help="Optional parameter override JSON file")
+    sp_gen.add_argument("--pcb-step", default=None, help="Optional real PCB 3D STEP file for exact height backfill & B-Rep surface interference check")
     sp_gen.add_argument("--no-preview", action="store_true", help="Skip rendering preview.png")
     sp_gen.set_defaults(func=_cmd_generate)
 
@@ -140,6 +143,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp_run.add_argument("-i", "--input", required=True, help="Path to .eprj3 dir/file, .epro2 archive, or .epcb2")
     sp_run.add_argument("-o", "--outdir", required=True, help="Output directory")
     sp_run.add_argument("-c", "--config", default=None, help="Optional parameter override JSON file")
+    sp_run.add_argument("--pcb-step", default=None, help="Optional real PCB 3D STEP file for exact height backfill & B-Rep surface interference check")
     sp_run.add_argument("--no-preview", action="store_true", help="Skip rendering preview.png")
     sp_run.set_defaults(func=_cmd_run)
 

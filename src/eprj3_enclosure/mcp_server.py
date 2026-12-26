@@ -72,14 +72,21 @@ def generate_enclosure(
     geometry_json_path: str,
     outdir: str,
     config_json_path: str = "",
+    pcb_step_path: str = "",
     render_preview: bool = True,
 ) -> dict[str, Any]:
-    """Generate parametric bottom & top STL/STEP shells and digital verification report from board_geometry.json."""
+    """Generate parametric bottom & top STL/STEP shells and digital verification report (optional --pcb-step support)."""
     from .generator import generate_enclosure_artifacts
 
     geom = json.loads(Path(geometry_json_path).read_text(encoding="utf-8"))
     cfg = EnclosureConfig.from_file(config_json_path or None)
-    return generate_enclosure_artifacts(geom, outdir=outdir, cfg=cfg, render_preview=render_preview)
+    return generate_enclosure_artifacts(
+        geom,
+        outdir=outdir,
+        cfg=cfg,
+        render_preview=render_preview,
+        pcb_step_path=pcb_step_path or None,
+    )
 
 
 @mcp.tool()

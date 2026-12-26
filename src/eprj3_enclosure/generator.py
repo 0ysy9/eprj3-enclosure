@@ -42,7 +42,11 @@ def _intersection_volume(a: cq.Workplane, b: cq.Workplane) -> float:
     return round(sum(float(s.Volume()) for s in solids), 6)
 
 
-def build_enclosure(geom: dict[str, Any], cfg: EnclosureConfig) -> dict[str, Any]:
+def build_enclosure(
+    geom: dict[str, Any],
+    cfg: EnclosureConfig,
+    step_height_overrides: dict[str, float] | None = None,
+) -> dict[str, Any]:
     """Build lower & upper shells and run exact B-Rep 3D interference verification."""
     board = geom["board"]
     if not board.get("supported"):
@@ -62,8 +66,9 @@ def build_enclosure(geom: dict[str, Any], cfg: EnclosureConfig) -> dict[str, Any
     def norm_xy(x: float, y: float) -> tuple[float, float]:
         return (x - bx0, y - by0)
 
-    # Apply per-component height overrides cleanly
+    # Apply per-component height overrides cleanly (explicit user config > optional PCB STEP measurement > parsed)
     overrides = cfg.height_overrides_mm or {}
+    step_ov = step_height_overrides or {}
     components: list[dict[str, Any]] = []
     for c in geom.get("components", []):
         c_copy = dict(c)
@@ -71,6 +76,10 @@ def build_enclosure(geom: dict[str, Any], cfg: EnclosureConfig) -> dict[str, Any
         if c["designator"] in overrides:
             h_info["height_mm"] = float(overrides[c["designator"]])
             h_info["source"] = "user_config_override"
+            h_info["estimated_needs_confirmation"] = False
+        elif c["designator"] in step_ov:
+            h_info["height_mm"] = float(step_ov[c["designator"]])
+            h_info["source"] = "pcb_step_measured"
             h_info["estimated_needs_confirmation"] = False
         c_copy["height"] = h_info
         components.append(c_copy)
@@ -756,13 +765,26 @@ def generate_enclosure_artifacts(
     cfg: EnclosureConfig | None = None,
     render_preview: bool = True,
     render_html_preview: bool = True,
+    pcb_step_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Generate STL/STEP shells, assembly reports (JSON + Markdown), and optional previews."""
     cfg = cfg or EnclosureConfig()
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
 
-    built = build_enclosure(geom, cfg)
+    aligned_step: dict[str, Any] | None = None
+    step_heights: dict[str, Any] | None = None
+    step_overrides: dict[str, float] = {}
+    if pcb_step_path:
+        from .step_verify import extract_step_component_heights, load_and_align_pcb_step
+
+        aligned_step = load_and_align_pcb_step(pcb_step_path, geom)
+        step_heights = extract_step_component_heights(
+            aligned_step, geom, existing_overrides=cfg.height_overrides_mm
+        )
+        step_overrides = dict(step_heights["backfilled_height_overrides_mm"])
+
+    built = build_enclosure(geom, cfg, step_height_overrides=step_overrides)
 
     lower_stl = out / "bottom_shell.stl"
     upper_stl = out / "top_shell.stl"
@@ -790,11 +812,31 @@ def generate_enclosure_artifacts(
     )
 
     inter = built["interferences"]
+    step_verification: dict[str, Any] | None = None
+    step_pass = True
+    if aligned_step is not None and step_heights is not None:
+        from .step_verify import verify_shells_against_pcb_step
+
+        brep_step = verify_shells_against_pcb_step(built["lower"], built["upper"], aligned_step)
+        step_pass = bool(brep_step["brep_surface_pass"])
+        step_verification = {
+            "step_file": aligned_step["step_file"],
+            "alignment_mode": aligned_step["alignment_mode"],
+            "solid_count": aligned_step["solid_count"],
+            "translation_mm": aligned_step["translation_mm"],
+            "backfilled_height_overrides_mm": step_heights["backfilled_height_overrides_mm"],
+            "matched_components": step_heights["matched_components"],
+            "global_step_top_max_mm": step_heights["global_step_top_max_mm"],
+            "global_step_bottom_max_mm": step_heights["global_step_bottom_max_mm"],
+            **brep_step,
+        }
+
     no_interference = (
         inter["lower_vs_pcb_mm3"] == 0.0
         and inter["upper_vs_pcb_mm3"] == 0.0
         and inter["lower_vs_upper_mm3"] == 0.0
         and len(inter["components"]) == 0
+        and step_pass
     )
 
     preview_name = None
@@ -836,6 +878,7 @@ def generate_enclosure_artifacts(
         "vents_added": built["vents_added"],
         "header_slot_suggestions": built["header_slot_suggestions"],
         "interferences": inter,
+        "step_verification": step_verification,
         "printability_check": printability_check,
         "digital_verification_pass": (
             lower_mesh["is_watertight"]
