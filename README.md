@@ -16,18 +16,18 @@
 
 `eprj3-enclosure` 与官方扩展是**互补而非替代关系**：
 - **官方扩展 `eext-pcb-enclosure-generator` 强在**：直接读取真实 3D STEP 装配体，实体几何干涉精度更高，且能借助视觉 AI 对话微调卡扣、异形外观等复杂结构。
-- **`eprj3-enclosure` 强在**：走纯确定性工程自动化路线，完全脱离 GUI 与大模型 API Key 依赖，支持离线批处理、MCP 供 Agent 调用、FDM DFM 体检与 PCB Keepout 幂等回写闭环；**明确取舍与边界**是第一版仅支持矩形/圆角矩形板框，且器件高度与 3D 干涉属于**包络盒近似**（而非真实 STEP 曲面求交）。
+- **`eprj3-enclosure` 强在**：走纯确定性工程自动化路线，完全脱离 GUI 与大模型 API Key 依赖，支持离线批处理、MCP「诊断 → 补丁 → 1 轮自动收敛」闭环、真网格 FDM DFM 体检与自动修复、无孔板压筋/台阶分层 Keepout 幂等回写，并支持**可选 `--pcb-step <file>` 真实 STEP 高度反哺与真曲面 B-Rep 干涉校验**；**明确取舍与边界**是当前版本聚焦矩形/圆角矩形板框（默认无 STEP 时器件高度与 3D 干涉为包络盒近似，传入 `--pcb-step` 即可升级为真曲面 B-Rep 校验）。
 
 | 维度 | 嘉立创原生 3D 外壳（`TPcbShell`） | 官方扩展 `eext-pcb-enclosure-generator` | `eprj3-enclosure`（本工具） |
 | --- | --- | --- | --- |
 | **运行形态** | 编辑器内原生图形工具 | 编辑器内交互式 UI 插件 | **独立离线 CLI + 同名 stdio MCP Server** |
 | **生成方式与外部依赖** | 人工手绘轮廓、手动设定壳高与开槽 | 读取 PCB / 真实 STEP 装配体，可借助视觉大模型 API 对话微调卡扣与外形，或面板手动调参 | **纯确定性几何解析 + CadQuery 参数化生成**，零大模型 API Key 依赖、可完全离线批处理 |
-| **适用板形与几何精度** | 支持编辑器内手绘外形 | 吃真实 3D STEP 模型，异形结构与实体干涉更精细 | **v1 仅支持矩形/圆角矩形板**；器件 3D 干涉为**包络盒近似**（快速、确定、零 STEP 依赖） |
-| **编程 / Agent 自动化** | 扩展 API 仅开放导出/下单（`get3DShellFile`），无编程建壳 API | 面向编辑器 UI 交互，未提供独立 CLI / MCP 接口 | 双层解耦（`board_geometry.json`），支持 CI 脚本、批处理与 AI Agent 经 MCP 调用 |
-| **器件高度与估算透明性** | 依赖已绑定 3D 模型或人工填写 | 依赖导出的 STEP 装配体或视觉模型识别 | 离线三层高度溯源；缺省强制标记 `estimated_needs_confirmation: true` 且支持 `height_overrides_mm` 逐器件覆写 |
-| **数字核验与预检** | 编辑器内 3D 预览目测 | 插件内 Three.js 预览与干涉标红 | 自动输出 **B-Rep 3D 包络干涉报告**、**FDM DFM 体检与自动修复**（桥接降级为 U 形槽、插头避让沉槽、薄壁加厚）及零依赖离线 `preview_3d.html` |
+| **适用板形与几何精度** | 支持编辑器内手绘外形 | 吃真实 3D STEP 模型，异形结构与实体干涉更精细 | 矩形/圆角矩形板；默认零 STEP 离线包络校验，**可选 `--pcb-step` 自动反填器件高度并执行真曲面 B-Rep 干涉比对** |
+| **编程 / Agent 自动化** | 扩展 API 仅开放导出/下单（`get3DShellFile`），无编程建壳 API | 面向编辑器 UI 交互，未提供独立 CLI / MCP 接口 | 双层解耦（`board_geometry.json`）+ `suggested_config_patch` + `plan_enclosure_fixes` MCP 工具，Agent 可在 1–2 轮内自动收敛 |
+| **器件高度与估算透明性** | 依赖已绑定 3D 模型或人工填写 | 依赖导出的 STEP 装配体或视觉模型识别 | 离线三层高度溯源 + 可选 `--pcb-step` 实测反填；缺省强制标记 `estimated_needs_confirmation: true` 且附待填模板 |
+| **数字核验与预检** | 编辑器内 3D 预览目测 | 插件内 Three.js 预览与干涉标红 | **B-Rep 3D 干涉报告** + **`trimesh` 真实网格 >45° 悬垂分析（正放 vs 倒扣 180°）** + **20% 填充耗材近似** + DFM 自动修复 + 离线 `preview_3d.html`（含倒扣摆放与修复高亮） |
 | **无孔板固定与紧固件预设** | 人工手画卡扣或螺柱 | 支持对话微调卡扣 | 有孔板内置 `M2`/`M2.5`/`M3` 沉头与热熔螺母预设；无孔板自动启用 **板边限位台阶 + 上盖压筋 + 避让接口的外周卡扣（`snap_ledge`）** |
-| **PCB 机械约束回写（ECO）** | 需人工手画禁布区 | 专注外壳导出（STEP/STL ZIP），不向 PCB 回写 Keepout | 通过官方 `PCB_PrimitiveRegion.create` API 将螺柱/内壁避让区以 **Keepout 禁布区**幂等回写至 `.eprj3` 副本并重开核对 |
+| **PCB 机械约束回写（ECO）** | 需人工手画禁布区 | 专注外壳导出（STEP/STL ZIP），不向 PCB 回写 Keepout | 通过官方 `PCB_PrimitiveRegion.create` API 将螺柱、**无孔板压筋（Top 层 1）/限位台阶（Bottom 层 2）**与内壁避让区幂等回写至 `.eprj3` 副本并重开核对 |
 
 ---
 
@@ -61,13 +61,14 @@
 | 参数化上下壳 + B-Rep 3D 包络干涉检查 | `pytest -v tests/test_generator.py` | **通过**（双壳水密 `True`、法向一致 `True`、外形误差 `0.0000 mm`、B-Rep 干涉 `0.0 mm³`，报告显式列出已检查与跳过器件数） |
 | 无安装孔固定结构与紧固件预设 | `pytest -v tests/test_retention_and_presets.py` | **通过**（无孔板如 `CH32H417` 自动启用 `snap_ledge`：4 角限位台阶 + 智能避障压筋 + 避开接口墙的外周卡扣；有孔板验证 6 组 `M2`/`M2.5`/`M3` 沉头与热熔螺母预设，干涉全 `0.0 mm³`） |
 | 器件高度估算标记 + 排针顶部开槽提示 | `eprj3-enclosure generate -i fixtures/derived/ch32h417_board_geometry.json -c configs/ch32h417_header_slots.json -o out/c1_slot` | **通过**（估算项全部标记 `estimated_needs_confirmation: true`；`CH32H417` 开槽后总高由 `19.0862 mm` 降至 `15.5862 mm`） |
-| 单文件离线交互式 3D 预览页 `preview_3d.html` | `pytest -v tests/test_preview_3d.py` | **通过**（纯 Canvas 3D + 内嵌 JSON，零外网/CDN、零 `file://` CORS 报错，支持 6 图层开关与 Z 轴爆炸滑杆） |
-| FDM 3D 打印 DFM 体检与自动修复 | `pytest -v tests/test_printability.py tests/test_dfm_autorepair.py` | **通过**（实算最小壁厚、矩形/圆形开窗桥接风险、水密体积与动态密度耗材上限；大跨度封闭侧窗自动降级为分型面 U 形开口槽、外壁插头避让沉槽、可选薄壁自动加厚） |
+| 单文件离线交互式 3D 预览页 `preview_3d.html` | `pytest -v tests/test_preview_3d.py` | **通过**（纯 Canvas 3D + 内嵌 JSON，零外网/CDN、零 `file://` CORS 报错，支持 7 图层开关、Z 轴爆炸滑杆、**一键倒扣打印摆放**及 **DFM 修复/压筋高亮**） |
+| 真网格 FDM DFM 体检与自动修复 | `pytest -v tests/test_printability.py tests/test_dfm_autorepair.py` | **通过**（`trimesh` 实算 >45° 悬垂面积占比，`CH32H417` 上壳正放 `24.11%` → 倒扣 180° 降至 `0.60%` 降幅 `97.5%`；并列给出 100% 实心上限与 2 圈壁厚 + 20% 填充切片近似；支持桥接降级 U 形槽、插头避让沉槽、薄壁自动加厚） |
+| 可选 `--pcb-step` 真实 STEP 高度反哺与真曲面干涉 | `pytest -v tests/test_step_verification.py` | **通过**（自动对齐 STEP 基板、测量子实体 Z 高度反填 `height_overrides_mm` 并消除估算警告，Open CASCADE 真曲面 B-Rep 干涉校验精准拦截碰撞实体） |
 | 多形态开发板回归基准与离线 CI | `pytest -v tests/test_regression_boards.py` + `.github/workflows/ci.yml` | **通过**（覆盖双面贴片传感器板、立式电解电容/CR2032 电池座板、板边侧推拨动开关无孔板 3 套 MIT 回归基准，GitHub Actions 纯离线自动验证） |
-| 无外网纯离线复现 | `pytest -v` | **通过**（移除 `fixtures/downloaded/` 后全部 31 项测试与 3 个核心案例均可纯离线跑通） |
-| Keepout 幂等逻辑单元测试（Mock CLI） | `pytest -v tests/test_writeback_eco.py` | **通过**（`monkeypatch` 模拟两轮 ECO 改版，验证清单 `staleIds` 替换逻辑与零重复叠加） |
+| 无外网纯离线复现 | `pytest -v` | **通过**（移除 `fixtures/downloaded/` 后全部 36 项测试与核心案例均可纯离线跑通） |
+| Keepout 幂等逻辑单元测试（含无孔板分层回写） | `pytest -v tests/test_writeback_eco.py` | **通过**（`monkeypatch` 模拟有孔板与无孔板两轮 ECO 改版，验证螺柱、**Bottom 层 2 限位台阶**与 **Top 层 1 压筋** `NO_COMPONENTS` Keepout 清单 `staleIds` 幂等替换） |
 | CLI Keepout 动态改版（本地实机 `lceda-pro` 验证） | `eprj3-enclosure writeback ...`（见案例 2 两轮 ECO 命令） | **通过**（本地实机 `JLCEDA Pro 4.1.140` 两轮回写实测：旧 4 个 ID 全部替换为新 4 个、`staleRemaining: []`、残余会话 `0`；脱敏实测 JSON 见 [eco_writeback_roundtrip_sample.json](docs/examples/eco_writeback_roundtrip_sample.json)） |
-| 轻量 stdio MCP Server | `pytest -v tests/test_cli_and_mcp.py` + `eprj3-enclosure mcp` 握手 | **通过**（暴露 4 个确定性工具，兼容 `mcp 1.x / 2.x`） |
+| 轻量 stdio MCP Server（自动收敛闭环） | `pytest -v tests/test_cli_and_mcp.py` + `eprj3-enclosure mcp` 握手 | **通过**（暴露 5 个确定性工具含 `plan_enclosure_fixes`，报告内嵌 `suggested_config_patch`，薄壁+封闭桥接缺陷 1 轮自动收敛至零干涉/零 DFM 警告） |
 
 ---
 
@@ -77,7 +78,7 @@
 - **明确不做**：不画原理图/PCB、不做电路 DFM/SPICE 仿真、不做异形多边形外壳、不做全流程硬件平台。
 - **器件高度估算规则**：离线 `.epcb2` 不内嵌 3D 网格且 `3D Model Transform` 不含 Z 高度；工具按“器件明确属性 → 标准化 `3D Model Title`/封装命名（如 `-H0.6`、`-H11.5`）→ 封装类别默认值”提取，凡走默认值均在报告与 `preview_3d.html` 中醒目标记 **`estimated_needs_confirmation: true`**（红色器件包络），可通过 `height_overrides_mm` 逐器件覆写。
 - **板厚单位双格式兼容（`LAYER_PHYS.thickness`）**：嘉立创官方 `TLayerPhys` Schema 定义 `thickness` 盘值为 `0.1 mm` 单位（`thickness / 10`），而实测部分历史/客户端导出的 `.epcb2`/`.epro2` 仍以 `mil` 写入（如 `FR4=59.449`、`1oz Cu=1.378`）。解析器自动识别两种口径并在 `board_geometry.json` 中记录 `thickness_unit_detected`（`0.1mm_schema` / `mil_legacy` / `default_fallback`），同时支持在配置中通过 `board_thickness_override_mm` 显式覆写。
-- **FDM DFM 体检与自动修复（`printability_check` & `dfm_auto_repairs`）**：基于几何模型与水密 STL 网格的纯数字估算（默认 `0.4 mm` 喷嘴，壁厚 `< 1.2 mm` 报警，可配置 `dfm_auto_thicken_walls=true` 自动加厚至下限；超过 `dfm_bridge_warn_mm` 的封闭侧窗自动延伸至分型面降级为 U 形开口槽；连接器外壁默认增加阶梯插头避让沉槽 `dfm_port_plug_relief_mm` 且保证剩余壁厚 `>= 1.2 mm`；耗材重量按双壳水密总体积 × PLA 密度计算 **100% 实心体积上限**）。
+- **FDM DFM 体检与自动修复（`printability_check` & `dfm_auto_repairs`）**：基于几何模型与水密 STL 网格的纯数字估算（默认 `0.4 mm` 喷嘴，壁厚 `< 1.2 mm` 报警，可配置 `dfm_auto_thicken_walls=true` 自动加厚；`trimesh` 按真实三角面法向实算 >45° 悬垂面积占比并对比正放 vs 上壳倒扣 180°；超过 `dfm_bridge_warn_mm` 的封闭侧窗自动降级为分型面 U 形开口槽；连接器外壁默认增加插头避让沉槽；耗材并列输出 **100% 实心上限** 与 **2 圈外壁 + 20% 填充切片近似**）。
 
 ---
 
@@ -104,7 +105,7 @@ pip install -e ".[all]"
 即使完全无法访问 GitHub（不运行 `fetch_fixtures.py`），仅凭仓库内建 MIT 夹具与 `fixtures/derived/` 几何快照即可跑通全部自动化测试与 3 个验收案例：
 
 ```bash
-# 0) 一键运行全部 31 项自动化测试（含 3 套多形态板回归基准，纯离线）
+# 0) 一键运行全部 36 项自动化测试（含多形态板回归、MCP 收敛闭环与可选 STEP 校验，纯离线）
 pytest -v
 
 # 案例 1（纯离线）：CH32H417 200MHz 逻辑分析仪（默认闭合 vs 排针开槽对比）
@@ -198,7 +199,7 @@ eprj3-enclosure writeback \
 }
 ```
 
-提供 4 个确定性工具：`parse_eprj3`、`generate_enclosure`、`writeback_keepouts`、`get_default_config`。
+提供 5 个确定性工具，支持「诊断 → 补丁 → 1 轮自动收敛」闭环：`parse_eprj3`、`generate_enclosure`（支持可选 `pcb_step_path`）、`plan_enclosure_fixes`、`writeback_keepouts`（含无孔板压筋/台阶分层 Keepout）、`get_default_config`。
 
 ---
 
