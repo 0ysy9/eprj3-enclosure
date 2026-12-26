@@ -2,10 +2,51 @@
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Any
 
 from .config import EnclosureConfig
+
+
+def analyze_mesh_overhang(
+    stl_path: Path,
+    threshold_deg: float = 45.0,
+    flip_180_x: bool = False,
+    bed_z_tol_mm: float = 0.15,
+) -> dict[str, Any]:
+    """Compute real triangle-normal >threshold_deg overhang area ratio using trimesh (excluding build plate)."""
+    import numpy as np
+    import trimesh
+
+    mesh = trimesh.load(str(stl_path), force="mesh")
+    verts = np.array(mesh.vertices, dtype=float)
+    normals = np.array(mesh.face_normals, dtype=float)
+    areas = np.array(mesh.area_faces, dtype=float)
+
+    if flip_180_x:
+        verts[:, 1] *= -1.0
+        verts[:, 2] *= -1.0
+        normals[:, 1] *= -1.0
+        normals[:, 2] *= -1.0
+
+    z_min = float(verts[:, 2].min())
+    tri_z_mean = verts[mesh.faces, 2].mean(axis=1)
+    # Face overhanging steeper than threshold_deg from vertical has nz < -sin(threshold_deg)
+    nz_limit = -math.sin(math.radians(threshold_deg))
+    is_overhang = (normals[:, 2] < nz_limit) & (tri_z_mean > z_min + bed_z_tol_mm)
+
+    total_area = float(areas.sum())
+    overhang_area = float(areas[is_overhang].sum())
+    ratio_pct = round(100.0 * overhang_area / max(total_area, 1e-6), 2)
+    return {
+        "orientation": "inverted_180" if flip_180_x else "upright",
+        "threshold_deg": threshold_deg,
+        "total_surface_area_mm2": round(total_area, 2),
+        "overhang_area_mm2": round(overhang_area, 2),
+        "overhang_area_ratio_pct": ratio_pct,
+        "overhang_face_count": int(is_overhang.sum()),
+    }
 
 
 def compute_printability_check(
@@ -18,6 +59,8 @@ def compute_printability_check(
     upper_mesh: dict[str, Any],
     retention: dict[str, Any] | None = None,
     dfm_auto_repairs: list[dict[str, Any]] | None = None,
+    lower_stl: Path | None = None,
+    upper_stl: Path | None = None,
     nozzle_diameter_mm: float = 0.4,
     min_wall_recommended_mm: float = 1.2,
     bridge_warn_mm: float = 10.0,
@@ -159,13 +202,55 @@ def compute_printability_check(
         "warnings": bridge_warnings,
     }
 
-    # 3. Watertight volume, PLA mass upper bound & bounding box check
+    # 3. Mesh-level >45 deg real overhang analysis & orientation comparison (trimesh)
+    mesh_overhang_check: dict[str, Any] | None = None
+    bot_area_mm2 = 0.0
+    top_area_mm2 = 0.0
+    if lower_stl is not None and upper_stl is not None and lower_stl.exists() and upper_stl.exists():
+        bot_up = analyze_mesh_overhang(lower_stl, threshold_deg=45.0, flip_180_x=False)
+        top_up = analyze_mesh_overhang(upper_stl, threshold_deg=45.0, flip_180_x=False)
+        top_inv = analyze_mesh_overhang(upper_stl, threshold_deg=45.0, flip_180_x=True)
+        bot_area_mm2 = bot_up["total_surface_area_mm2"]
+        top_area_mm2 = top_up["total_surface_area_mm2"]
+
+        rec_top = "inverted_180" if top_inv["overhang_area_mm2"] <= top_up["overhang_area_mm2"] else "upright"
+        reduction_mm2 = round(top_up["overhang_area_mm2"] - top_inv["overhang_area_mm2"], 2)
+        reduction_pct = (
+            round(100.0 * reduction_mm2 / top_up["overhang_area_mm2"], 1)
+            if top_up["overhang_area_mm2"] > 0.0
+            else 0.0
+        )
+        mesh_overhang_check = {
+            "threshold_deg": 45.0,
+            "bottom_shell_upright": bot_up,
+            "top_shell_upright": top_up,
+            "top_shell_inverted_180": top_inv,
+            "recommended_top_orientation": rec_top,
+            "top_overhang_area_reduction_mm2": reduction_mm2,
+            "top_overhang_area_reduction_pct": reduction_pct,
+        }
+
+    # 4. Watertight volume, 100% solid upper bound + 20% infill slicer approximation & bounding box check
     bot_vol_mm3 = float(lower_mesh.get("volume_mm3", lower_mesh["volume_cm3"] * 1000.0))
     top_vol_mm3 = float(upper_mesh.get("volume_mm3", upper_mesh["volume_cm3"] * 1000.0))
     total_vol_mm3 = round(bot_vol_mm3 + top_vol_mm3, 2)
     total_vol_cm3 = round(total_vol_mm3 / 1000.0, 3)
     density = float(cfg.pla_density_g_per_cm3)
     solid_mass_g = round(total_vol_cm3 * density, 2)
+
+    # Slicer approximation: 2-wall shell skin (2 * nozzle_diameter_mm = 0.8mm) + 20% sparse core infill
+    skin_t = 2.0 * float(nozzle_diameter_mm)
+    if bot_area_mm2 > 0.0 and top_area_mm2 > 0.0:
+        bot_skin = min(bot_vol_mm3, bot_area_mm2 * skin_t)
+        top_skin = min(top_vol_mm3, top_area_mm2 * skin_t)
+        infill20_vol_mm3 = (
+            bot_skin + 0.20 * max(0.0, bot_vol_mm3 - bot_skin)
+            + top_skin + 0.20 * max(0.0, top_vol_mm3 - top_skin)
+        )
+    else:
+        solid_frac = min(1.0, (2.0 * skin_t) / max(eff_wall, 0.8))
+        infill20_vol_mm3 = total_vol_mm3 * (solid_frac + 0.20 * (1.0 - solid_frac))
+    infill20_mass_g = round((infill20_vol_mm3 / 1000.0) * density, 2)
 
     max_err = round(max(float(lower_mesh["max_dim_error_mm"]), float(upper_mesh["max_dim_error_mm"])), 4)
     max_part_dim = max(
@@ -182,9 +267,11 @@ def compute_printability_check(
         "total_volume_cm3": total_vol_cm3,
         "pla_density_g_per_cm3": density,
         "solid_mass_upper_bound_g": solid_mass_g,
+        "estimated_mass_20pct_infill_g": infill20_mass_g,
+        "infill_approximation_volume_mm3": round(infill20_vol_mm3, 2),
         "mass_estimation_assumption": (
-            f"按双壳水密网格总实体体积 ({total_vol_mm3} mm³) × PLA 密度 {density} g/cm³ 计算的 100% 实心体积上限；"
-            "薄壁壳体在 0.4 mm 喷嘴 3 圈壁厚下接近实心，实际切片耗材通常接近该上限（不含裙边/支撑）。"
+            f"实心上限按双壳水密总体积 ({total_vol_mm3} mm³) × PLA 密度 {density} g/cm³ 计算；"
+            f"20% 填充近似（{infill20_mass_g} g）基于真实网格表面积扣除 {skin_t:.1f} mm（2 圈外壁）后对内部芯体取 20% 填充估算（不含裙边/支撑）。"
         ),
         "bottom_bbox_mm": lower_mesh["measured_extents_mm"],
         "top_bbox_mm": upper_mesh["measured_extents_mm"],
@@ -207,6 +294,7 @@ def compute_printability_check(
         "nozzle_diameter_mm": nozzle_diameter_mm,
         "min_wall_thickness_check": min_wall_check,
         "bridging_overhang_check": bridging_check,
+        "mesh_overhang_check": mesh_overhang_check,
         "volume_and_bbox_check": volume_and_bbox_check,
         "auto_repairs_applied": list(dfm_auto_repairs or []),
     }
@@ -506,9 +594,22 @@ def format_assembly_report_md(report: dict[str, Any]) -> str:
 
         lines.append(
             f"- **体积与耗材数字估算**：双壳水密总体积 `{vb['total_volume_mm3']} mm³`（`{vb['total_volume_cm3']} cm³`），"
-            f"PLA 实心体积上限 `{vb['solid_mass_upper_bound_g']} g`；边界盒最大误差 `{vb['max_dim_error_mm']} mm`（常规 256 mm 热床可放：`{vb['fits_common_256mm_bed']}`）。"
+            f"100% 实心上限 `{vb['solid_mass_upper_bound_g']} g`，2 圈壁厚 + 20% 填充切片近似 `{vb.get('estimated_mass_20pct_infill_g', vb['solid_mass_upper_bound_g'])} g`；"
+            f"边界盒最大误差 `{vb['max_dim_error_mm']} mm`（常规 256 mm 热床可放：`{vb['fits_common_256mm_bed']}`）。"
         )
         lines.append(f"  - 估算假设：{vb['mass_estimation_assumption']}")
+
+        mo = pc.get("mesh_overhang_check")
+        if mo:
+            bu = mo["bottom_shell_upright"]
+            tu = mo["top_shell_upright"]
+            ti = mo["top_shell_inverted_180"]
+            lines.append(
+                f"- **真实网格 >45° 悬垂分析（trimesh 三角面法向实算，已排除热床贴合底面）**："
+                f"下壳正放 `{bu['overhang_area_ratio_pct']}%`（`{bu['overhang_area_mm2']} mm²`）；"
+                f"上壳正放 `{tu['overhang_area_ratio_pct']}%`（`{tu['overhang_area_mm2']} mm²`） vs 倒扣 180° `{ti['overhang_area_ratio_pct']}%`（`{ti['overhang_area_mm2']} mm²`），"
+                f"推荐上壳姿态 **`{mo['recommended_top_orientation']}`**（悬垂面积降幅 `{mo['top_overhang_area_reduction_pct']}%`）。"
+            )
 
         if bo["cutout_checks"]:
             lines.append("- **接口开口桥接 / 悬垂风险评估**：")

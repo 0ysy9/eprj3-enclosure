@@ -50,17 +50,28 @@ def test_printability_check_normal_walls_and_wide_cutout(tmp_path: Path):
     assert by_des["LED1"]["cutout_type"] == "bottom_window_circle"
     assert by_des["LED1"]["span_mm"] == 2.6
 
-    # Volume & mass check: must match exact watertight trimesh volume * 1.24 g/cm3
+    # Volume & mass check: must match exact watertight trimesh volume * 1.24 g/cm3 + 20% infill slicer approx
     vb = pc["volume_and_bbox_check"]
     total_cm3 = report["meshes"]["bottom_shell"]["volume_cm3"] + report["meshes"]["top_shell"]["volume_cm3"]
     assert abs(vb["total_volume_cm3"] - total_cm3) <= 0.01
     assert abs(vb["solid_mass_upper_bound_g"] - total_cm3 * 1.24) <= 0.05
+    assert 0.0 < vb["estimated_mass_20pct_infill_g"] <= vb["solid_mass_upper_bound_g"]
     assert vb["bbox_check_pass"] is True
     assert vb["fits_common_256mm_bed"] is True
 
-    # Markdown report must contain the printability section and digital-only phrasing
+    # Real trimesh >45 deg overhang comparison: inverted 180 deg dramatically cuts top-shell overhang vs upright
+    mo = pc["mesh_overhang_check"]
+    assert mo is not None
+    assert mo["threshold_deg"] == 45.0
+    assert mo["recommended_top_orientation"] == "inverted_180"
+    assert mo["top_shell_upright"]["overhang_area_mm2"] > mo["top_shell_inverted_180"]["overhang_area_mm2"]
+    assert mo["top_overhang_area_reduction_pct"] > 50.0
+
+    # Markdown report must contain the printability section, real overhang stats, and digital-only phrasing
     md = (tmp_path / "ch32" / "assembly_report.md").read_text(encoding="utf-8")
     assert "FDM 3D 打印可制造性（DFM）数字体检" in md
+    assert "真实网格 >45° 悬垂分析" in md
+    assert "20% 填充切片近似" in md
     assert "未进行实物 3D 打印" in md
 
 

@@ -523,6 +523,7 @@ def build_enclosure(geom: dict[str, Any], cfg: EnclosureConfig) -> dict[str, Any
                 "designator": c["designator"],
                 "category": cat,
                 "type": f"side_wall_{edge}",
+                "center_along_wall_mm": round(slot_cy if edge in ("left", "right") else slot_cx, 3),
                 "width_mm": round(slot_w, 3),
                 "height_mm": round(cut_h, 3),
                 "z_range_mm": [round(cut_z0, 3), round(cut_z1, 3)],
@@ -816,6 +817,8 @@ def generate_enclosure_artifacts(
         upper_mesh=upper_mesh,
         retention=built["retention"],
         dfm_auto_repairs=built["dfm_auto_repairs"],
+        lower_stl=lower_stl,
+        upper_stl=upper_stl,
         min_wall_recommended_mm=float(cfg.dfm_min_wall_mm),
         bridge_warn_mm=float(cfg.dfm_bridge_warn_mm),
     )

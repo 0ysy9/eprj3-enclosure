@@ -28,7 +28,8 @@ def test_preview_3d_html_offline_structure_and_embedded_scene(tmp_path: Path):
     assert "</html>" in html
     assert '<canvas id="canvas"></canvas>' in html
     assert 'id="explode-slider"' in html
-    for toggle_id in ("ly-pcb", "ly-comp-ok", "ly-comp-est", "ly-upper", "ly-lower", "ly-keepout"):
+    assert 'id="btn-print-bed"' in html
+    for toggle_id in ("ly-pcb", "ly-comp-ok", "ly-comp-est", "ly-upper", "ly-lower", "ly-keepout", "ly-highlights"):
         assert f'id="{toggle_id}"' in html
 
     # Strictly offline-safe: zero CDN URLs and zero fetch() calls that fail under file:// CORS
@@ -53,3 +54,5 @@ def test_preview_3d_html_offline_structure_and_embedded_scene(tmp_path: Path):
     assert scene["estimated_height_count"] == 2
     assert len(scene["lower_shell"]["faces"]) > 100
     assert len(scene["upper_shell"]["faces"]) > 100
+    assert scene["mesh_overhang_check"]["recommended_top_orientation"] == "inverted_180"
+    assert any(h["kind"] == "plug_relief" for h in scene["feature_highlights"])
