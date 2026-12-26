@@ -804,7 +804,7 @@ def generate_enclosure_artifacts(
         render_preview_png(lower_stl, upper_stl, preview_path, title=str(geom.get("project_name", "enclosure")))
         preview_name = preview_path.name
 
-    from .report import compute_printability_check, format_assembly_report_md
+    from .report import build_suggested_config_patch, compute_printability_check, format_assembly_report_md
 
     printability_check = compute_printability_check(
         geom=geom,
@@ -864,6 +864,8 @@ def generate_enclosure_artifacts(
         html_path = out / "preview_3d.html"
         render_preview_html(geom, cfg, report, lower_stl, upper_stl, html_path)
         report["artifacts"]["preview_3d_html"] = html_path.name
+
+    report["suggested_config_patch"] = build_suggested_config_patch(report, cfg)
 
     (out / "assembly_report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

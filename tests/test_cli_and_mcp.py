@@ -80,3 +80,50 @@ def test_mcp_server_tools(tmp_path: Path):
 
     gen_res = mcp_server.generate_enclosure(str(geom_path), str(tmp_path / "mcp_out"), render_preview=False)
     assert gen_res["digital_verification_pass"] is True
+    assert "suggested_config_patch" in gen_res
+
+
+def test_mcp_diagnose_patch_converge_single_round(tmp_path: Path):
+    """Agent loop: thin-wall + enclosed-bridge failure -> plan_enclosure_fixes -> re-generate converges in 1 round."""
+    geom_path = tmp_path / "double_sided_geom.json"
+    mcp_server.parse_eprj3(str(FIXTURES / "regression" / "double_sided_sensor"), str(geom_path))
+
+    # Deliberately start with a bad config: thin walls (0.85mm) + bridge auto-downgrade disabled
+    bad_cfg = tmp_path / "bad_cfg.json"
+    bad_cfg.write_text(
+        json.dumps({
+            "wall_thickness_mm": 0.85,
+            "top_bottom_thickness_mm": 0.9,
+            "corner_fillet_mm": 0.8,
+            "dfm_auto_downgrade_bridges": False,
+            "dfm_auto_thicken_walls": False,
+        }),
+        encoding="utf-8",
+    )
+
+    out1 = tmp_path / "round1"
+    rep1 = mcp_server.generate_enclosure(str(geom_path), str(out1), config_json_path=str(bad_cfg), render_preview=False)
+    assert rep1["suggested_config_patch"]["converged"] is False
+    assert rep1["suggested_config_patch"]["auto_applicable_patch"]["dfm_auto_thicken_walls"] is True
+    assert rep1["suggested_config_patch"]["auto_applicable_patch"]["dfm_auto_downgrade_bridges"] is True
+
+    # Agent calls plan_enclosure_fixes without guessing any parameters
+    fixed_cfg = tmp_path / "fixed_cfg.json"
+    plan = mcp_server.plan_enclosure_fixes(
+        report_json_path=str(out1 / "assembly_report.json"),
+        config_json_path=str(bad_cfg),
+        output_config_path=str(fixed_cfg),
+    )
+    assert plan["converged"] is False
+    assert fixed_cfg.exists()
+    assert plan["applied_patch"]["dfm_auto_thicken_walls"] is True
+    assert plan["applied_patch"]["dfm_auto_downgrade_bridges"] is True
+
+    # Round 2 with planned config -> zero interference, zero DFM warnings, converged == True!
+    out2 = tmp_path / "round2"
+    rep2 = mcp_server.generate_enclosure(str(geom_path), str(out2), config_json_path=str(fixed_cfg), render_preview=False)
+    assert rep2["digital_verification_pass"] is True
+    assert rep2["printability_check"]["min_wall_thickness_check"]["pass"] is True
+    assert rep2["suggested_config_patch"]["converged"] is True
+    assert rep2["suggested_config_patch"]["auto_applicable_patch"] == {}
+

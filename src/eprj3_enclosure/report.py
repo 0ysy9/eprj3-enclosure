@@ -212,6 +212,145 @@ def compute_printability_check(
     }
 
 
+def build_suggested_config_patch(report: dict[str, Any], cfg: EnclosureConfig | None = None) -> dict[str, Any]:
+    """Deterministically generate actionable config patches for AI agents (diagnose -> patch -> converge)."""
+    cfg = cfg or EnclosureConfig()
+    auto_patch: dict[str, Any] = {}
+    opt_patch: dict[str, Any] = {}
+    manual_template: dict[str, Any] = {}
+    actions: list[dict[str, Any]] = []
+
+    pc = report.get("printability_check") or {}
+    wt = pc.get("min_wall_thickness_check") or {}
+    bo = pc.get("bridging_overhang_check") or {}
+    inter = report.get("interferences") or {}
+
+    # 1. Thin wall warning -> enable dfm_auto_thicken_walls (and bump boss OD if radial boss wall failed)
+    if wt and wt.get("pass") is False:
+        auto_patch["dfm_auto_thicken_walls"] = True
+        actions.append({
+            "code": "auto_thicken_walls",
+            "severity": "warning",
+            "auto_applicable": True,
+            "patch": {"dfm_auto_thicken_walls": True},
+            "reason": (
+                f"检测到最小壁厚 {wt.get('measured_min_wall_mm')} mm 低于建议下限 "
+                f"{wt.get('recommended_min_wall_mm', 1.2)} mm，开启 dfm_auto_thicken_walls=true 自动加厚。"
+            ),
+        })
+        min_rec = float(wt.get("recommended_min_wall_mm", 1.2))
+        thin_boss_feats = [
+            f for f in wt.get("features", [])
+            if str(f.get("feature", "")).startswith("boss_") and float(f.get("thickness_mm", min_rec)) < min_rec
+        ]
+        if thin_boss_feats:
+            req_od = round(max(float(cfg.boss_bottom_hole_d_mm), float(cfg.boss_top_hole_d_mm)) + 2.0 * min_rec + 0.2, 2)
+            if req_od > float(cfg.boss_od_mm):
+                auto_patch["boss_od_mm"] = req_od
+                actions.append({
+                    "code": "widen_boss_od",
+                    "severity": "warning",
+                    "auto_applicable": True,
+                    "patch": {"boss_od_mm": req_od},
+                    "reason": f"螺柱径向壁厚偏薄，建议将 boss_od_mm 增大至 {req_od} mm。",
+                })
+
+    # 2. Enclosed wide bridge warning -> enable dfm_auto_downgrade_bridges
+    risky_bridges = [
+        c for c in bo.get("cutout_checks", [])
+        if c.get("geometry_type") == "enclosed_window" and c.get("risk_level") in ("medium", "high")
+    ]
+    if risky_bridges:
+        auto_patch["dfm_auto_downgrade_bridges"] = True
+        names = ", ".join(str(c.get("designator")) for c in risky_bridges)
+        actions.append({
+            "code": "auto_downgrade_bridges",
+            "severity": "warning",
+            "auto_applicable": True,
+            "patch": {"dfm_auto_downgrade_bridges": True},
+            "reason": f"封闭侧窗 {names} 存在大跨度桥接风险，开启 dfm_auto_downgrade_bridges=true 自动降级为分型面 U 形开口槽。",
+        })
+
+    # 3. B-Rep interference -> deterministically expand clearances
+    comp_errs = inter.get("components") or []
+    if any(float(e.get("upper_collision_mm3", 0.0)) > 0 for e in comp_errs):
+        new_top_margin = round(float(cfg.top_component_margin_mm) + 1.5, 2)
+        auto_patch["top_component_margin_mm"] = new_top_margin
+        actions.append({
+            "code": "expand_top_clearance",
+            "severity": "error",
+            "auto_applicable": True,
+            "patch": {"top_component_margin_mm": new_top_margin},
+            "reason": f"检测到上壳器件包络干涉，将 top_component_margin_mm 增大至 {new_top_margin} mm。",
+        })
+    if any(float(e.get("lower_collision_mm3", 0.0)) > 0 for e in comp_errs):
+        new_bot_clr = round(float(cfg.min_bottom_clearance_mm) + 1.5, 2)
+        auto_patch["min_bottom_clearance_mm"] = new_bot_clr
+        actions.append({
+            "code": "expand_bottom_clearance",
+            "severity": "error",
+            "auto_applicable": True,
+            "patch": {"min_bottom_clearance_mm": new_bot_clr},
+            "reason": f"检测到下壳器件包络干涉，将 min_bottom_clearance_mm 增大至 {new_bot_clr} mm。",
+        })
+    if float(inter.get("lower_vs_pcb_mm3", 0.0)) > 0 or float(inter.get("upper_vs_pcb_mm3", 0.0)) > 0:
+        new_xy = round(float(cfg.xy_clearance_mm) + 0.3, 2)
+        auto_patch["xy_clearance_mm"] = new_xy
+        actions.append({
+            "code": "expand_xy_clearance",
+            "severity": "error",
+            "auto_applicable": True,
+            "patch": {"xy_clearance_mm": new_xy},
+            "reason": f"检测到壳体与 PCB 干涉，将 xy_clearance_mm 增大至 {new_xy} mm。",
+        })
+
+    # 4. Tall vertical pin headers -> optional height-reduction optimization
+    for sug in report.get("header_slot_suggestions") or []:
+        if not sug.get("slots_currently_enabled") and float(sug.get("potential_height_reduction_mm", 0.0)) >= 1.5:
+            opt_patch["enable_header_top_slots"] = True
+            actions.append({
+                "code": "enable_header_top_slots",
+                "severity": "optimization",
+                "auto_applicable": False,
+                "patch": {"enable_header_top_slots": True},
+                "reason": (
+                    f"检测到顶面高直插排针（{', '.join(sug.get('designators', []))}），"
+                    f"开启 enable_header_top_slots=true 可降低整壳高度约 {sug['potential_height_reduction_mm']} mm。"
+                ),
+            })
+
+    # 5. Estimated component heights -> pre-filled height_overrides_mm confirmation template
+    est_warnings = report.get("estimated_height_warnings") or []
+    if est_warnings:
+        tpl = {str(w["designator"]): float(w["used_height_mm"]) for w in est_warnings}
+        manual_template["height_overrides_mm"] = tpl
+        actions.append({
+            "code": "confirm_estimated_heights",
+            "severity": "info",
+            "auto_applicable": False,
+            "patch": {"height_overrides_mm": tpl},
+            "reason": (
+                f"有 {len(est_warnings)} 个器件采用封装类别默认估算高度；"
+                "可按模板核对实测高度并填入 height_overrides_mm，或传入 --pcb-step 自动反填。"
+            ),
+        })
+
+    converged = bool(
+        report.get("digital_verification_pass")
+        and (wt.get("pass", True) is True)
+        and len(risky_bridges) == 0
+        and len(auto_patch) == 0
+    )
+
+    return {
+        "converged": converged,
+        "auto_applicable_patch": auto_patch,
+        "optional_optimization_patch": opt_patch,
+        "manual_confirmation_template": manual_template,
+        "actions": actions,
+    }
+
+
 def render_preview_png(lower_stl: Path, upper_stl: Path, out_png: Path, title: str = "enclosure") -> None:
     """Render an exploded isometric + top-down preview PNG of bottom and top shells."""
     import matplotlib
@@ -398,9 +537,22 @@ def format_assembly_report_md(report: dict[str, Any]) -> str:
         lines.append("所有器件均具备明确高度或用户覆写值，无需额外估算确认。")
 
     advice = report["print_orientation_advice"]
+    scp = report.get("suggested_config_patch")
+    if scp and scp.get("actions"):
+        lines.extend([
+            "",
+            "## 7. 自动收敛补丁建议（供 Agent / 二次迭代）",
+            "",
+            f"- **是否已零干涉且无阻塞 DFM 警告收敛**：`{scp['converged']}`",
+        ])
+        for act in scp["actions"]:
+            lines.append(f"  - `[{act['severity']}] {act['code']}`：{act['reason']}")
+        if scp.get("auto_applicable_patch"):
+            lines.append(f"- **可直接应用的自动修复补丁**：`{scp['auto_applicable_patch']}`")
+
     lines.extend([
         "",
-        "## 7. 打印方向建议（供切片参考）",
+        "## 8. 打印方向建议（供切片参考）",
         "",
         f"- **下壳**：{advice['bottom_shell']}",
         f"- **上壳**：{advice['top_shell']}",
